@@ -1,3 +1,4 @@
+﻿
 // Runs inside index.html (see run_tests.py), with a fresh browser profile.
 addEventListener("load", () => setTimeout(async () => {
     const ok = (name, value) => console.log((value ? "PASS " : "FAIL ") + name);
@@ -11,11 +12,17 @@ addEventListener("load", () => setTimeout(async () => {
             recordingTimestamp(new Date(2026, 0, 2, 0, 5, 9)) === "2026-01-02T00-05-09");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
+        const wpm0 = parseInt($("wpm").textContent, 10);
+        ok("shows WPM for loaded script", wpm0 > 0 && $("wpm").textContent.endsWith(" WPM"));
         const top = position;
         click("next"); ok("forward", position < top);
         click("back"); ok("back", position === top);
         click("faster"); ok("faster", speed.value === "25");
+        const wpmFaster = parseInt($("wpm").textContent, 10);
+        ok("faster speed increases WPM", wpmFaster > wpm0);
         click("bigger"); ok("bigger text", fontSize === 52 || fontSize === 34);
+        ok("bigger text decreases WPM", parseInt($("wpm").textContent, 10) < wpmFaster);
+
         const beforeKeyFont = fontSize;
         key("Equal"); ok("+ makes text bigger", fontSize === beforeKeyFont + 4);
         key("Minus"); ok("- makes text smaller", fontSize === beforeKeyFont);
@@ -146,6 +153,18 @@ addEventListener("load", () => setTimeout(async () => {
         applyConfig(JSON.stringify({ script: "Small screen", speed: 60, fontSize: 80 }));
         ok("JSON script uses speed and ignores fontSize on screens 700px or less", speed.value === "60" && fontSize === 40);
         stub(window, "innerWidth", realInnerWidth);
+
+        useText(long);
+        const wpmLong = parseInt($("wpm").textContent, 10);
+        useText(Array(30).fill("Supercalifragilisticexpialidocious internationalization telecommunications.").join("\n\n"));
+        const wpmOther = parseInt($("wpm").textContent, 10);
+        ok("changing script updates WPM", wpmOther > 0 && wpmOther !== wpmLong);
+
+        useText("Hi");
+        ok("single-line script hides WPM", $("wpm").textContent === "");
+        ready = false;
+        render();
+        ok("unloaded script hides WPM", $("wpm").textContent === "");
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

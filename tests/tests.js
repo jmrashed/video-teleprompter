@@ -14,6 +14,11 @@ addEventListener("load", () => setTimeout(async () => {
         click("back"); ok("back", position === top);
         click("faster"); ok("faster", speed.value === "25");
         click("bigger"); ok("bigger text", fontSize === 52 || fontSize === 34);
+        const beforeKeyFont = fontSize;
+        key("Equal"); ok("+ makes text bigger", fontSize === beforeKeyFont + 4);
+        key("Minus"); ok("- makes text smaller", fontSize === beforeKeyFont);
+        key("NumpadAdd"); ok("numpad + makes text bigger", fontSize === beforeKeyFont + 4);
+        key("NumpadSubtract"); ok("numpad - makes text smaller", fontSize === beforeKeyFont);
 
         playButton.click(); ok("countdown", $("countdown").textContent === "3");
         key("Space", true); ok("held Space is ignored", !!countTimer);

@@ -18,6 +18,10 @@ addEventListener("load", () => setTimeout(async () => {
         playButton.click(); ok("countdown", $("countdown").textContent === "3");
         key("Space", true); ok("held Space is ignored", !!countTimer);
         await sleep(3500); ok("plays after countdown", playing);
+        await sleep(2600);
+        key("PageDown"); ok("PageDown keeps controls hidden while playing", document.body.classList.contains("idle"));
+        key("ArrowUp"); ok("ArrowUp shows controls while playing", !document.body.classList.contains("idle"));
+        await sleep(2600); ok("controls hide again after speed change", document.body.classList.contains("idle"));
         pause();
 
         moveBy(-1e7); restart(); ok("restart shows Play", playButton.textContent.includes("Play"));

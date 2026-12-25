@@ -129,6 +129,7 @@ function changeSpeed(direction) {
     direction > 0 ? speed.stepUp() : speed.stepDown();
     render();
     savePrefs();
+    wake();
 }
 
 // keeps your place in the speech when the text size or window changes

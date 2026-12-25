@@ -296,8 +296,10 @@ function useText(text) {
 function stripMarkdown(md) {
     return md.replace(/\r\n?/g, "\n")
         .replace(/^\uFEFF?---\n[\s\S]*?\n---\n/, "")            // front matter
-        .replace(/^ *([-*_])( *\1){2,} *$/gm, "")               // divider lines
-        .replace(/^ *(#{1,6} +|> ?|[-*+] +)/gm, "")             // headings, quotes, bullets
+        .replace(/<!--[\s\S]*?-->/g, "")                       // HTML comments
+        .replace(/^ *(`{3,}|~{3,}).*$/gm, "")                  // code fences
+        .replace(/^ *([-*_=])( *\1){2,} *$/gm, "")              // divider lines and heading underlines
+        .replace(/^ *(#{1,6} +|> ?|[-*+] +(\[[ xX]\] +)?)/gm, "") // headings, quotes, bullets, tasks
         .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")              // links, images
         .replace(/(\*\*|__|~~)(.+?)\1/g, "$2")                  // bold, strikethrough
         .replace(/(?<!\w)([*_])(?!\s)([^\n]+?)\1(?!\w)/g, "$2") // italic

@@ -28,6 +28,10 @@ addEventListener("load", () => setTimeout(async () => {
         useText("New words");
         $("undo-button").click(); ok("undo restores script", speech.textContent === long);
         ok("markdown cleaned", stripMarkdown("# Hi **there**") === "Hi there");
+        ok("code fences cleaned", stripMarkdown("```bash\necho hi\n```").trim() === "echo hi");
+        ok("HTML comments cleaned", stripMarkdown("Hello <!-- note to self -->world") === "Hello world");
+        ok("task boxes cleaned", stripMarkdown("- [ ] task\n- [x] done") === "task\ndone");
+        ok("heading underlines cleaned", stripMarkdown("Title\n=====").trim() === "Title");
 
         const savedMirror = () => JSON.parse(localStorage.getItem("teleprompter-prefs") || "{}").mirror;
         key("KeyM");

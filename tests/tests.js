@@ -94,6 +94,43 @@ addEventListener("load", () => setTimeout(async () => {
         $("share").close();
         window.matchMedia = realMatchMedia;
         delete navigator.share;
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
+        speed.value = "20";
+        setFont(48);
+        loadPrefs();
+        ok("speed and text size restore on load", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: "fast", fontSize: "big" }));
+        loadPrefs();
+        ok("bad string prefs are ignored", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: null, fontSize: null }));
+        loadPrefs();
+        ok("null prefs are ignored", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", "{broken");
+        loadPrefs();
+        ok("broken JSON prefs are ignored without a crash", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ fontSize: 5 }));
+        loadPrefs();
+        ok("text size clamps to minimum 20", fontSize === 20);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ fontSize: 200 }));
+        loadPrefs();
+        ok("text size clamps to maximum 100", fontSize === 100);
+
+        const realInnerWidth = innerWidth;
+        stub(window, "innerWidth", 1000);
+        applyConfig(JSON.stringify({ script: "Wide screen", speed: 55, fontSize: 72 }));
+        ok("JSON script applies speed and fontSize on wide screens", speed.value === "55" && fontSize === 72);
+
+        stub(window, "innerWidth", 700);
+        setFont(40);
+        applyConfig(JSON.stringify({ script: "Small screen", speed: 60, fontSize: 80 }));
+        ok("JSON script uses speed and ignores fontSize on screens 700px or less", speed.value === "60" && fontSize === 40);
+        stub(window, "innerWidth", realInnerWidth);
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

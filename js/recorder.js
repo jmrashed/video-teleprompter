@@ -7,17 +7,23 @@ let recordTimer, screenLock;
 
 async function cameraOn() {
     cameraButton.disabled = true; // no second request while the browser is asking
+    const video = { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } };
+    let silent = false;
     try {
-        camera = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } },
-            audio: true
-        });
+        try {
+            camera = await navigator.mediaDevices.getUserMedia({ video, audio: true });
+        } catch (error) {
+            if (error.name !== "NotFoundError") throw error;
+            camera = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+            silent = true;
+        }
         preview.srcObject = camera;
         // unplugged, permission withdrawn or taken by a phone call: save and switch off
         camera.getTracks().forEach(track => track.onended = cameraOff);
         document.body.classList.add("filming");
         cameraButton.textContent = "Camera off";
         recordButton.hidden = false;
+        if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"

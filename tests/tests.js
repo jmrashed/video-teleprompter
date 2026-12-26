@@ -12,6 +12,20 @@ addEventListener("load", () => setTimeout(async () => {
         ok("every icon button has a name and an existing icon",
             [...document.querySelectorAll(".dock button, .github button, .github a")].every(button => button.textContent.trim()
                 && document.querySelector(button.querySelector("use").getAttribute("href"))));
+        ready = false; render();
+        ok("first visit offers the next step", !$("welcome").hidden);
+        click("sample");
+        ok("sample script loads and hides the welcome", ready && speech.textContent === SAMPLE && $("welcome").hidden);
+        target.value = "60"; target.dispatchEvent(new Event("change"));
+        ok("target length says over or under", /(over|under|fits).* 60 s/.test($("fit").textContent));
+        target.value = "0"; render();
+        ok("no target says nothing", $("fit").textContent === "");
+        key("KeyG");
+        ok("G shows the 9:16 guide", !$("frame").hidden && $("frame").dataset.label === "9:16");
+        const box = $("frame").getBoundingClientRect();
+        ok("guide keeps its shape", Math.abs(box.width / box.height - 9 / 16) < 0.01);
+        key("KeyG"); key("KeyG"); click("frame");
+        ok("guide cycles back to off", $("frame").hidden && frameShape === "off");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         const wpm0 = parseInt($("wpm").textContent, 10);

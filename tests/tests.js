@@ -160,11 +160,14 @@ addEventListener("load", () => setTimeout(async () => {
         const wpmOther = parseInt($("wpm").textContent, 10);
         ok("changing script updates WPM", wpmOther > 0 && wpmOther !== wpmLong);
 
-        useText("Hi");
-        ok("single-line script hides WPM", $("wpm").textContent === "");
-        ready = false;
-        render();
-        ok("unloaded script hides WPM", $("wpm").textContent === "");
+        useText("Hi"); ok("single-line script hides WPM", $("wpm").textContent === "");
+        ready = false; render(); ok("unloaded script hides WPM", $("wpm").textContent === "");
+        ready = true; speech.textContent = ""; render();
+        ok("empty script hides WPM", $("wpm").textContent === "");
+        ready = false; render();
+        let emptyThrew = false;
+        try { useText(""); } catch { emptyThrew = true; }
+        ok("rejects empty script without showing WPM", emptyThrew && $("wpm").textContent === "");
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

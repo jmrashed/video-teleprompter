@@ -119,13 +119,18 @@ addEventListener("load", () => setTimeout(async () => {
         pause(); ok("pausing text keeps recording", recorder?.state === "recording");
         record(); await sleep(1500);
         ok("stop gives a video", !recorder && saveLink.href.startsWith("blob:") && /\.(mp4|webm)$/.test(saveLink.download) && saveLink.textContent === "Save video");
+        ok("a finished take opens for review", $("take").open && unsaved && takeVideo.src === saveLink.href);
+        $("take").close(); record(); await sleep(200);
+        ok("an unsaved take is shown again, not replaced", $("take").open && !recorder && !waiting);
+        $("take-save").click(); ok("saving closes the review", !$("take").open && !unsaved);
         ok("format can change again after recording", !formatSelect.disabled);
         turnOff(); ok("camera stops", !stream && recordButton.hidden);
 
         await cameraOn(); saveLink.removeAttribute("href");
         restart(); record(); await sleep(4500);
         stream.getTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
-        ok("lost camera saves the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:"));
+        ok("lost camera keeps the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:") && $("take").open);
+        deleteTake(); ok("deleting a take removes it", !unsaved && saveLink.hidden && !saveLink.hasAttribute("href") && !$("take").open);
 
         micButton.click(); await until(() => stream && !filming());
         ok("Microphone button starts the microphone without the camera",
@@ -139,11 +144,15 @@ addEventListener("load", () => setTimeout(async () => {
         record(); await sleep(1500);
         ok("stop gives an audio file in the chosen format",
             !recorder && saveLink.href.startsWith("blob:") && saveLink.download.endsWith("." + extensionFor(lastFormat)) && saveLink.textContent === "Save audio");
+        saveTake();
         await cameraOn();
+        let heard = 0;
+        for (let i = 0; i < 30; i++) { await sleep(100); heard = Math.max(heard, +micLevel.getAttribute("aria-valuenow")); }
+        ok("microphone level meter moves with sound", !micLevel.hidden && heard > 0);
         ok("camera switches the microphone off", stream.getVideoTracks().length === 1 && micButton.textContent === "Microphone" && cameraButton.textContent === "Camera off");
         await micOn();
         ok("microphone switches the camera off", stream.getVideoTracks().length === 0 && cameraButton.textContent === "Camera" && !document.body.classList.contains("filming"));
-        turnOff(); ok("microphone stops", !stream && recordButton.hidden && micButton.textContent === "Microphone");
+        turnOff(); ok("microphone stops", micLevel.hidden && !stream && recordButton.hidden && micButton.textContent === "Microphone");
 
         let threw = false;
         try { applyConfig("{}"); } catch { threw = true; }

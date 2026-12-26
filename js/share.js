@@ -1,6 +1,6 @@
 const shareButton = $("share-button"), shareDialog = $("share"), copyButton = $("copy-link");
 const livePage = "https://jmrashed.github.io/video-teleprompter/";
-const shareTitle = "Video Teleprompter: free, in your browser";
+const shareTitle = "Jm Teleprompter: free, in your browser";
 const shareText = "A free teleprompter that runs in your browser. No sign-up, no install, and your script stays on your device.";
 let copyTimer;
 

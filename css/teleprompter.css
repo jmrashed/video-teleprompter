@@ -71,7 +71,43 @@ body {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+#target { height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+#target option { background: var(--key); }
+#target:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 #save-video { color: var(--cue); padding: 8px 4px; }
+/* Framing guide: what is left after cropping the video, centred on the picture */
+#frame {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(100vw, 100dvh * var(--ratio));
+    height: max-content;
+    aspect-ratio: var(--ratio);
+    border: 2px dashed var(--cue);
+    pointer-events: none;
+}
+#frame::after { content: attr(data-label); position: absolute; top: 58px; left: 8px; color: var(--cue); font-size: 13px; }
+.filming #frame {
+    --video: 1.7778;
+    width: min(100vw, 100dvh * var(--video), 100vw / var(--video) * var(--ratio), 100dvh * var(--ratio));
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / .6);
+}
+
+/* First visit: say what this is and offer the next step */
+#welcome {
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(560px, calc(100% - 80px));
+    text-align: center;
+}
+#welcome h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); }
+#welcome p { margin: 12px 0; color: var(--muted); line-height: 1.45; }
+#welcome .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; }
+#welcome button { display: inline-flex; align-items: center; gap: 8px; }
+#welcome svg { width: 20px; height: 20px; }
+
 /* Project links: out of the way while reading or recording */
 .github { position: fixed; top: 14px; right: 14px; z-index: 1; display: flex; gap: 8px; }
 .github a, .github button {
@@ -89,7 +125,9 @@ body {
 .github a:hover { background: #363641; }
 .github a:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 .github svg { width: 20px; height: 20px; }
-#share-button { color: var(--cue); }
+.github #share-button { display: flex; gap: 8px; width: auto; padding: 0 14px; color: var(--cue); font-size: 15px; font-weight: 700; }
+/* Share shows its name: it is the one link meant for every visitor */
+.github #share-button .tip { position: static; padding: 0; background: none; color: inherit; font: inherit; opacity: 1; visibility: visible; }
 /* at the top of the screen, so the tooltips open downwards and stay inside the right edge */
 .github .tip { top: calc(100% + 8px); bottom: auto; right: 0; left: auto; translate: none; }
 .idle .github, body:has(#recording:not(:empty)) .github { display: none; }
@@ -368,7 +406,7 @@ dd { margin: 0; }
     .dock button { min-width: 36px; height: 40px; }
     .dock #play-button { width: 96px; height: 40px; font-size: 15px; }
     output { min-width: 2em; font-size: 14px; }
-    .name, .dock .keys-only, #speed, .width-control, .status { display: none; }
+    .name, .dock .keys-only, #speed, .target-control, .width-control, .status { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .dock, .share-targets span { transition: none; }

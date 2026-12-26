@@ -60,6 +60,8 @@ async function cameraOn() {
             silent = true;
         }
         preview.srcObject = stream;
+        // the framing guide must sit on the camera picture, whatever its shape
+        preview.onresize = () => $("frame").style.setProperty("--video", preview.videoWidth / preview.videoHeight || 16 / 9);
         document.body.classList.add("filming");
         setButton(cameraButton, "camera-off", "Camera off");
         cameraButton.classList.add("on");

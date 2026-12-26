@@ -9,6 +9,9 @@ addEventListener("load", () => setTimeout(async () => {
     try {
         ok("recording timestamp uses local time after midnight",
             recordingTimestamp(new Date(2026, 0, 2, 0, 5, 9)) === "2026-01-02T00-05-09");
+        ok("every icon button has a name and an existing icon",
+            [...document.querySelectorAll(".dock button, .github button, .github a")].every(button => button.textContent.trim()
+                && document.querySelector(button.querySelector("use").getAttribute("href"))));
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         const wpm0 = parseInt($("wpm").textContent, 10);
@@ -37,6 +40,7 @@ addEventListener("load", () => setTimeout(async () => {
         playButton.click(); ok("countdown", $("countdown").textContent === "3");
         key("Space", true); ok("held Space is ignored", !!countTimer);
         await sleep(3500); ok("plays after countdown", playing);
+        ok("play button shows the pause icon while playing", playButton.querySelector("use").getAttribute("href") === "#i-pause");
         await sleep(2600);
         key("PageDown"); ok("PageDown keeps controls hidden while playing", document.body.classList.contains("idle"));
         key("ArrowUp"); ok("ArrowUp shows controls while playing", !document.body.classList.contains("idle"));

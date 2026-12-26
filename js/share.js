@@ -25,18 +25,18 @@ function share() {
 }
 
 function nativeShare() {
-    navigator.share({ title: shareTitle, text: shareText, url: shareUrl() })
+    navigator.share({ title: t(shareTitle), text: t(shareText), url: shareUrl() })
         .catch(error => { if (error.name !== "AbortError") openSharePanel(); });
 }
 
 function openSharePanel() {
     const url = shareUrl();
     for (const link of shareDialog.querySelectorAll("[data-network]")) {
-        link.href = shareTargets[link.dataset.network](...[url, shareText, shareTitle].map(encodeURIComponent));
+        link.href = shareTargets[link.dataset.network](...[url, t(shareText), t(shareTitle)].map(encodeURIComponent));
     }
     $("share-url").value = url;
     $("share-more").hidden = !navigator.share;
-    copyButton.textContent = "Copy link";
+    setText(copyButton, "Copy link");
     if (!shareDialog.open) shareDialog.showModal();
 }
 
@@ -44,11 +44,11 @@ async function copyLink() {
     clearTimeout(copyTimer);
     try {
         await navigator.clipboard.writeText(shareUrl());
-        copyButton.textContent = "Copied ✓";
-        copyTimer = setTimeout(() => copyButton.textContent = "Copy link", 2000);
+        setText(copyButton, "Copied ✓");
+        copyTimer = setTimeout(() => setText(copyButton, "Copy link"), 2000);
     } catch {
         $("share-url").select();
-        copyButton.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Press ⌘C" : "Press Ctrl+C";
+        setText(copyButton, /Mac|iPhone|iPad/.test(navigator.platform) ? "Press ⌘C" : "Press Ctrl+C");
     }
 }
 

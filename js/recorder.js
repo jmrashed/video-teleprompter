@@ -69,7 +69,7 @@ async function cameraOn() {
     } catch (error) {
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"
-            : `Could not start the camera: ${error.message}`);
+            : "Could not start the camera: {reason}", null, { reason: error.message });
     }
 }
 
@@ -81,7 +81,7 @@ async function micOn() {
     } catch (error) {
         toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
             : error.name === "NotFoundError" ? "No microphone found"
-            : `Could not start the microphone: ${error.message}`);
+            : "Could not start the microphone: {reason}", null, { reason: error.message });
     }
 }
 
@@ -113,7 +113,7 @@ function beginRecording() {
     } catch (error) {
         recorder = null;
         setButton(recordButton, "record", "Record");
-        return toast(`Could not record: ${error.message}`);
+        return toast("Could not record: {reason}", null, { reason: error.message });
     }
     formatSelect.disabled = true;
     setButton(recordButton, "stop", "Stop");
@@ -150,10 +150,10 @@ function save(recording) {
     URL.revokeObjectURL(saveLink.href);
     saveLink.href = URL.createObjectURL(recording);
     saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${extensionFor(recording.type)}`;
-    saveLink.textContent = `Save ${kind}`;
+    setText(saveLink, kind === "audio" ? "Save audio" : "Save video");
     saveLink.hidden = false; // stays, in case the automatic download is blocked
     saveLink.click();
-    toast(`${kind === "audio" ? "Audio" : "Video"} saved to your downloads`);
+    toast(kind === "audio" ? "Audio saved to your downloads" : "Video saved to your downloads");
 }
 
 // Record: countdown from the top, then record and scroll together.

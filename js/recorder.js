@@ -171,4 +171,5 @@ addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
 
 cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
+recordButton.addEventListener("click", record);
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

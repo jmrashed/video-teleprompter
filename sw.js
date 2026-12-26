@@ -1,6 +1,6 @@
 // Lets the installed app open without a connection. The network comes first, so updates arrive at once.
 const CACHE = "teleprompter";
-const FILES = ["./", "index.html", "css/teleprompter.css", "js/teleprompter.js", "js/recorder.js",
+const FILES = ["./", "index.html", "css/teleprompter.css", "js/teleprompter.js", "js/recorder.js", "js/overlay.js",
     "js/share.js", "js/extras.js", "manifest.webmanifest", "icon.svg"];
 
 addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))));

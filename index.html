@@ -124,6 +124,7 @@
         <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip">Camera</span></button>
         <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip">Microphone</span></button>
         <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip">Record</span></button>
+        <span id="mic-level" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Microphone level" hidden><span></span></span>
         <button type="button" data-action="frame"><svg class="line" aria-hidden="true"><use href="#i-frame"/></svg><span class="tip" data-key="G">Framing guide: off</span></button>
         <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
         <a id="save-video" hidden>Save video</a>
@@ -194,6 +195,18 @@
     </form>
 </dialog>
 
+<dialog id="take" aria-labelledby="take-title">
+    <form method="dialog">
+        <h2 id="take-title">Your take</h2>
+        <video id="take-video" controls playsinline></video>
+        <div class="group">
+            <button type="button" id="take-again">Delete and record again</button>
+            <button>Decide later</button>
+            <button type="button" id="take-save" class="primary">Save</button>
+        </div>
+    </form>
+</dialog>
+
 <dialog id="help" aria-label="Keyboard shortcuts">
     <form method="dialog">
         <dl>
@@ -207,7 +220,7 @@
             <dt>F</dt><dd>Full screen</dd>
         </dl>
         <p>You can also drag the text, use the mouse wheel, or drop a script file on the page.</p>
-        <p>To film yourself, press Camera, then Record. For voice only, press Microphone instead. Stop saves the recording to your downloads, in the format chosen next to Record.</p>
+        <p>To film yourself, press Camera, then Record. For voice only, press Microphone instead. Stop lets you watch the take, then save it in the format chosen next to Record or delete it.</p>
         <p><a href="https://github.com/jmrashed/video-teleprompter/fork" target="_blank" rel="noopener">Fork the project on GitHub</a></p>
         <div class="group"><button class="primary">Close</button></div>
     </form>

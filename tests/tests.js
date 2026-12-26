@@ -1,4 +1,3 @@
-﻿
 // Runs inside index.html (see run_tests.py), with a fresh browser profile.
 addEventListener("load", () => setTimeout(async () => {
     const ok = (name, value) => console.log((value ? "PASS " : "FAIL ") + name);
@@ -117,6 +116,24 @@ addEventListener("load", () => setTimeout(async () => {
         window.matchMedia = realMatchMedia;
         delete navigator.share;
 
+        const realGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        stub(navigator.mediaDevices, "getUserMedia", async constraints => {
+            if (constraints.audio) throw Object.assign(new Error("no mic"), { name: "NotFoundError" });
+            return realGetUserMedia(constraints);
+        });
+        await cameraOn();
+        ok("camera starts without microphone and warns about no sound",
+            !!camera && !recordButton.hidden && !$("toast").hidden && $("toast-text").textContent.includes("no sound"));
+        cameraOff();
+
+        stub(navigator.mediaDevices, "getUserMedia", async () => {
+            throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+        });
+        await cameraOn();
+        ok("refused permission keeps the permission message",
+            !camera && $("toast-text").textContent.includes("Allow the camera and microphone"));
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+
         localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
         speed.value = "20";
         setFont(48);
@@ -153,6 +170,37 @@ addEventListener("load", () => setTimeout(async () => {
         applyConfig(JSON.stringify({ script: "Small screen", speed: 60, fontSize: 80 }));
         ok("JSON script uses speed and ignores fontSize on screens 700px or less", speed.value === "60" && fontSize === 40);
         stub(window, "innerWidth", realInnerWidth);
+
+        useText(long);
+        moveBy(-(startPos() - endPos()) / 2);
+        widthInput.value = "32";
+        widthInput.dispatchEvent(new Event("input"));
+        const savedWidth = () => JSON.parse(localStorage.getItem("teleprompter-prefs") || "{}").columnWidth;
+        ok("width slider updates columnWidth, max-width and saves",
+            columnWidth === 32 && speech.style.maxWidth === "32em" && savedWidth() === 32);
+        ok("changing width keeps place", Math.abs(done() - 0.5) < 0.01);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 30 }));
+        setWidth(22);
+        loadPrefs();
+        ok("column width restores on load", columnWidth === 30 && speech.style.maxWidth === "30em");
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: "wide" }));
+        loadPrefs();
+        ok("bad string column width is ignored", columnWidth === 30);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: null }));
+        loadPrefs();
+        ok("null column width is ignored", columnWidth === 30);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 4 }));
+        loadPrefs();
+        ok("column width clamps to minimum 10", columnWidth === 10);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 80 }));
+        loadPrefs();
+        ok("column width clamps to maximum 40", columnWidth === 40);
+        setWidth(22);
 
         useText(long);
         const wpmLong = parseInt($("wpm").textContent, 10);

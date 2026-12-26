@@ -158,6 +158,11 @@ Thanks to everyone who has helped build this:
     <td align="center"><a href="https://github.com/sumitkhond111-del"><img src="https://avatars.githubusercontent.com/u/244887997?v=4&s=80" width="80" alt=""><br><sub>sumitkhond111-del</sub></a></td>
     <td align="center"><a href="https://github.com/Mahak-chauhan"><img src="https://avatars.githubusercontent.com/u/172356613?v=4&s=80" width="80" alt=""><br><sub>Mahak-chauhan</sub></a></td>
     <td align="center"><a href="https://github.com/AtharvKhanna"><img src="https://avatars.githubusercontent.com/u/87224457?v=4&s=80" width="80" alt=""><br><sub>AtharvKhanna</sub></a></td>
+    <td align="center"><a href="https://github.com/manishthakare0365"><img src="https://github.com/manishthakare0365.png?size=80" width="80" alt=""><br><sub>manishthakare0365</sub></a></td>
+    <td align="center"><a href="https://github.com/pen-rashed"><img src="https://github.com/pen-rashed.png?size=80" width="80" alt=""><br><sub>pen-rashed</sub></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://github.com/042AditiGupta"><img src="https://github.com/042AditiGupta.png?size=80" width="80" alt=""><br><sub>042AditiGupta</sub></a></td>
   </tr>
 </table>
 

@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/logo.svg" alt="Video Teleprompter" width="520"></h1>
+<h1 align="center"><img src="docs/logo.svg" alt="Jm Teleprompter" width="360"></h1>
 
 <p align="center">
 
@@ -20,7 +20,7 @@
 
 <p align="center">No sign-up · No analytics · Your script and videos stay on your device · Open source</p>
 
-A free teleprompter for people who record videos or go live while reading a script.
+**Jm Teleprompter** is a free teleprompter for people who record videos or go live while reading a script.
 It runs in your browser. No install, no account, no build step.
 
 **Try it now: https://jmrashed.github.io/video-teleprompter/**
@@ -34,7 +34,7 @@ It runs in your browser. No install, no account, no build step.
 
 **Help wanted:** pick a [good first issue](https://github.com/jmrashed/video-teleprompter/contribute) or test the app on your phone. Questions and ideas go in [Discussions](https://github.com/jmrashed/video-teleprompter/discussions).
 
-![Video Teleprompter showing a script with amber reading arrows](docs/screenshot.png)
+![Jm Teleprompter showing a script between amber reading arrows, with the clock, the top buttons and the icon toolbar](docs/screenshot.png)
 
 ## See it in action
 

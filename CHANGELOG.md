@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The app is now called Jm Teleprompter, with a new logo
+- Optional subtitles and a draggable logo in recorded videos
+- A microphone level meter, and a player to watch each take before you save or delete it
 - Your local time and date in the top left corner
 - Top bar buttons to open the page on a phone, watch the demo, send feedback and install it as an app; Fork moved to the keyboard shortcuts window
 - The font ships with the page, so it paints at once and makes no request to Google (#7)

@@ -1,4 +1,4 @@
-<h1 align="center"><img src="docs/logo.svg" alt="Video Teleprompter" width="520"></h1>
+<h1 align="center"><img src="docs/logo.svg" alt="Jm Teleprompter" width="360"></h1>
 
 <p align="center">
 
@@ -20,7 +20,7 @@
 
 <p align="center">No sign-up · No analytics · Your script and videos stay on your device · Open source</p>
 
-A free teleprompter for people who record videos or go live while reading a script.
+**Jm Teleprompter** is a free teleprompter for people who record videos or go live while reading a script.
 It runs in your browser. No install, no account, no build step.
 
 **Try it now: https://jmrashed.github.io/video-teleprompter/**
@@ -34,7 +34,7 @@ It runs in your browser. No install, no account, no build step.
 
 **Help wanted:** pick a [good first issue](https://github.com/jmrashed/video-teleprompter/contribute) or test the app on your phone. Questions and ideas go in [Discussions](https://github.com/jmrashed/video-teleprompter/discussions).
 
-![Video Teleprompter showing a script with amber reading arrows](docs/screenshot.png)
+![Jm Teleprompter showing a script between amber reading arrows, with the clock, the top buttons and the icon toolbar](docs/screenshot.png)
 
 ## See it in action
 
@@ -53,6 +53,7 @@ It runs in your browser. No install, no account, no build step.
 - Drag, mouse wheel or keys to move through the text
 - Framing guides for 9:16, 1:1 and 16:9, and a check against a 15, 30 or 60 second video length
 - Open it on your phone with a QR code, watch a short demo, send feedback, or install the hosted page as an app
+- Subtitles from your script and your own logo, drawn into the recorded video
 - Mirror mode for teleprompter glass, and full screen
 - Keeps the screen awake where the browser supports it
 - Share button: the phone's share sheet, or X, LinkedIn, Facebook, Reddit, WhatsApp, Telegram, email and a copy-link button
@@ -67,13 +68,13 @@ Or skip the download and use the [live page](https://jmrashed.github.io/video-te
 
 ## Record a video
 
-Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to save the video
-to your downloads. The video has your camera and voice only, not the script. It is never uploaded.
+Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to watch the take,
+then save it to your downloads or delete it and record again. The video has your camera and voice only, not the script. It is never uploaded.
 Keep takes short on phones: the video is held in memory until you stop.
 
 ## Record your voice only
 
-Press **Microphone** instead of **Camera**, then **Record**. The script scrolls as usual and **Stop** saves
+Press **Microphone** instead of **Camera**, then **Record**. The script scrolls as usual and **Stop** lets you review and save
 an audio file. When the browser can record more than one format, a list next to **Record** lets you pick
 MP4 or WebM for video, and M4A, WebM or OGG for audio. Browsers cannot record MP3 directly; M4A plays
 in the same places.

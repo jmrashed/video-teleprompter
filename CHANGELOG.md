@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The line at the reading arrows is highlighted and the rest of the script is dimmed, less so with the high contrast setting
 - Reading speed shown in words per minute, next to the time left (#5)
 - The camera starts without a microphone and records a silent video, with a message saying so (#33)
 - Markdown cleanup also removes code fences, HTML comments, task boxes and heading underlines (#34)

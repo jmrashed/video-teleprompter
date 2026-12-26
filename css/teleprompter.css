@@ -22,8 +22,18 @@ body {
     position: fixed;
     inset: 0;
     touch-action: none;
-    -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 70%, transparent 96%);
-    mask-image: linear-gradient(transparent, #000 22%, #000 70%, transparent 96%);
+    /* The line at the reading arrows stays bright; the rest is dimmed. The band follows the text size. */
+    --line: var(--reading-size, 48px);
+    --dim: rgb(0 0 0 / .42);
+    --reading-mask: linear-gradient(transparent, var(--dim) 22%,
+        var(--dim) calc(35% - var(--line) * .3), #000 calc(35% + var(--line) * .2),
+        #000 calc(35% + var(--line) * 1.4), var(--dim) calc(35% + var(--line) * 1.9),
+        var(--dim) 70%, transparent 96%);
+    -webkit-mask-image: var(--reading-mask);
+    mask-image: var(--reading-mask);
+}
+@media (prefers-contrast: more) {
+    #stage { --dim: rgb(0 0 0 / .75); }
 }
 #speech {
     position: absolute;

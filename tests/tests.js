@@ -21,6 +21,12 @@ addEventListener("load", () => setTimeout(async () => {
         ok("faster speed increases WPM", wpmFaster > wpm0);
         click("bigger"); ok("bigger text", fontSize === 52 || fontSize === 34);
         ok("bigger text decreases WPM", parseInt($("wpm").textContent, 10) < wpmFaster);
+        const readingMask = () => getComputedStyle($("stage")).getPropertyValue("--reading-mask");
+        const maskBefore = readingMask();
+        setFont(fontSize + 8);
+        ok("reading line highlight follows the text size",
+            /calc\(35%/.test(maskBefore) && readingMask() !== maskBefore);
+        setFont(fontSize - 8);
 
         const beforeKeyFont = fontSize;
         key("Equal"); ok("+ makes text bigger", fontSize === beforeKeyFont + 4);

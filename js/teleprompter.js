@@ -14,6 +14,14 @@ const startPos = () => innerHeight * 0.35;
 const endPos = () => startPos() - Math.max(0, speech.offsetHeight - fontSize * 1.6);
 const done = () => (startPos() - position) / (startPos() - endPos() || 1);
 
+function wordsPerMinute() {
+    if (!ready) return null;
+    const distance = startPos() - endPos();
+    const words = speech.textContent.trim().split(/\s+/).filter(Boolean).length;
+    if (distance <= 0 || !words) return null;
+    return Math.round(words * speed.value * 60 / distance);
+}
+
 function render() {
     place = Math.min(1, Math.max(0, done()));
     speech.style.transform = `translateY(${position}px)`;
@@ -24,6 +32,8 @@ function render() {
     }
     const left = Math.max(0, Math.ceil((position - endPos()) / speed.value));
     $("time-left").textContent = ready ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left` : "";
+    const wpm = wordsPerMinute();
+    $("wpm").textContent = wpm === null ? "" : `${wpm} WPM`;
     $("speed-value").value = speed.value;
     $("font-value").value = fontSize;
     widthInput.value = columnWidth;

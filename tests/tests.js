@@ -11,11 +11,17 @@ addEventListener("load", () => setTimeout(async () => {
             recordingTimestamp(new Date(2026, 0, 2, 0, 5, 9)) === "2026-01-02T00-05-09");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
+        const wpm0 = parseInt($("wpm").textContent, 10);
+        ok("shows WPM for loaded script", wpm0 > 0 && $("wpm").textContent.endsWith(" WPM"));
         const top = position;
         click("next"); ok("forward", position < top);
         click("back"); ok("back", position === top);
         click("faster"); ok("faster", speed.value === "25");
+        const wpmFaster = parseInt($("wpm").textContent, 10);
+        ok("faster speed increases WPM", wpmFaster > wpm0);
         click("bigger"); ok("bigger text", fontSize === 52 || fontSize === 34);
+        ok("bigger text decreases WPM", parseInt($("wpm").textContent, 10) < wpmFaster);
+
         const beforeKeyFont = fontSize;
         key("Equal"); ok("+ makes text bigger", fontSize === beforeKeyFont + 4);
         key("Minus"); ok("- makes text smaller", fontSize === beforeKeyFont);
@@ -195,6 +201,21 @@ addEventListener("load", () => setTimeout(async () => {
         loadPrefs();
         ok("column width clamps to maximum 40", columnWidth === 40);
         setWidth(22);
+
+        useText(long);
+        const wpmLong = parseInt($("wpm").textContent, 10);
+        useText(Array(30).fill("Supercalifragilisticexpialidocious internationalization telecommunications.").join("\n\n"));
+        const wpmOther = parseInt($("wpm").textContent, 10);
+        ok("changing script updates WPM", wpmOther > 0 && wpmOther !== wpmLong);
+
+        useText("Hi"); ok("single-line script hides WPM", $("wpm").textContent === "");
+        ready = false; render(); ok("unloaded script hides WPM", $("wpm").textContent === "");
+        ready = true; speech.textContent = ""; render();
+        ok("empty script hides WPM", $("wpm").textContent === "");
+        ready = false; render();
+        let emptyThrew = false;
+        try { useText(""); } catch { emptyThrew = true; }
+        ok("rejects empty script without showing WPM", emptyThrew && $("wpm").textContent === "");
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

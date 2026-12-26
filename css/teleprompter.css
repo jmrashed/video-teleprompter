@@ -233,7 +233,7 @@ button {
     cursor: pointer;
 }
 button:hover { background: #363641; }
-button:focus-visible, input:focus-visible, #format:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, #format:focus-visible, #devices select:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 
 /* Icon buttons. The name is read by screen readers and shown as a tooltip. */
 .dock button {
@@ -321,6 +321,21 @@ dialog {
     background: var(--dock);
     color: var(--text);
 }
+#devices { width: min(390px, calc(100% - 24px)); }
+#devices h2 { margin: 0; font-size: 20px; }
+#devices label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#devices select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--key);
+    color: var(--text);
+    font: inherit;
+}
+#devices select:disabled { opacity: .5; }
 dialog::backdrop { background: rgb(0 0 0 / .75); }
 dialog form { display: flex; flex-direction: column; gap: 12px; }
 dialog .group { justify-content: flex-end; }

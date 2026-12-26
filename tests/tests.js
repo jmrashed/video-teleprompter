@@ -210,6 +210,134 @@ addEventListener("load", () => setTimeout(async () => {
         ok("no microphone says so", !stream && $("toast-text").textContent.includes("No microphone found"));
         stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
 
+        // The real browser's fake source cannot model a removable USB camera.
+        // List synthetic devices and map their ids onto the browser's fake
+        // tracks, so preview/recording still exercise actual MediaStreams.
+        const realEnumerateDevices = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+        const camera1 = { kind: "videoinput", deviceId: "cam-1", label: "Front camera" };
+        const camera2 = { kind: "videoinput", deviceId: "cam-2", label: "USB camera" };
+        const mic1 = { kind: "audioinput", deviceId: "mic-1", label: "Built-in microphone" };
+        const mic2 = { kind: "audioinput", deviceId: "mic-2", label: "USB microphone" };
+        const alias = { kind: "audioinput", deviceId: "default", label: "Default microphone" };
+        let available = [camera1, camera2, mic1, mic2, alias];
+        let mediaRequests = [], denyDevice = false;
+        stub(navigator.mediaDevices, "enumerateDevices", async () => available);
+        stub(navigator.mediaDevices, "getUserMedia", async constraints => {
+            mediaRequests.push(constraints);
+            if (denyDevice) throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+            const chosen = {};
+            for (const [key, kind] of [["video", "videoinput"], ["audio", "audioinput"]]) {
+                if (!constraints[key]) continue;
+                const id = constraints[key]?.deviceId?.exact;
+                if (id && !available.some(d => d.deviceId === id))
+                    throw Object.assign(new Error("device removed"), { name: "OverconstrainedError" });
+                chosen[key] = id || available.find(d => d.kind === kind && d.deviceId !== "default")?.deviceId;
+            }
+            const result = await realGetUserMedia({ video: !!constraints.video, audio: !!constraints.audio });
+            for (const track of result.getTracks())
+                stub(track, "getSettings", () => ({ deviceId: chosen[track.kind] }));
+            return result;
+        });
+        ok("device choices are hidden before permission", devicesButton.hidden);
+        await cameraOn();
+        ok("multiple physical devices show both choices",
+            !devicesButton.hidden && !$("camera-choice").hidden && !$("mic-choice").hidden
+            && cameraDevice.options.length === 3 && micDevice.options.length === 3);
+        devicesButton.click();
+        ok("device control opens its compact dialog", devicesDialog.open);
+        cameraDevice.value = "cam-2"; cameraDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("choosing a camera requests its exact device id and preserves microphone",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-2"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && mediaRequests.at(-1).video.deviceId?.exact === "cam-2"
+            && devicesDialog.open);
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("choosing microphone preserves selected camera",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-2"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && mediaRequests.at(-1).audio.deviceId?.exact === "mic-2");
+        devicesDialog.close();
+        turnOff();
+        devicePrefs = loadDevicePrefs(); // same read performed on every page load
+        await cameraOn();
+        ok("device choices are remembered across a fresh preference load",
+            cameraDevice.value === "cam-2" && micDevice.value === "mic-2"
+            && stream.getVideoTracks()[0].getSettings().deviceId === "cam-2"
+            && stream.getAudioTracks()[0].getSettings().deviceId === "mic-2");
+        restart();
+        record();
+        ok("device switching is disabled during countdown",
+            waiting && devicesButton.disabled && cameraDevice.disabled && micDevice.disabled);
+        pause();
+        ok("device switching is restored when countdown is cancelled", !devicesButton.disabled);
+        beginRecording();
+        const recordedStream = stream, requestsBefore = mediaRequests.length;
+        cameraDevice.value = "cam-1"; cameraDevice.dispatchEvent(new Event("change"));
+        micDevice.value = "mic-1"; micDevice.dispatchEvent(new Event("change"));
+        await sleep(100);
+        ok("recording cannot switch devices even on a programmatic change",
+            recorder?.state === "recording" && stream === recordedStream
+            && mediaRequests.length === requestsBefore && devicesButton.disabled && cameraDevice.disabled && micDevice.disabled);
+        stopRecording(); await until(() => !recorder);
+        ok("device switching is restored after recording", !devicesButton.disabled);
+        turnOff();
+        available = [camera1, mic1, mic2, alias]; // selected camera unplugged
+        await cameraOn();
+        ok("unplugged saved camera falls back to default while keeping microphone",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-1"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && $("camera-choice").hidden && !$("mic-choice").hidden
+            && loadDevicePrefs().video === "");
+        turnOff();
+        available = [camera1, mic1, alias]; // selected microphone unplugged too
+        await micOn();
+        ok("unplugged saved microphone falls back to default and one-device list stays hidden",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && devicesButton.hidden && $("camera-choice").hidden && $("mic-choice").hidden
+            && loadDevicePrefs().audio === "");
+        turnOff(); await cameraOn();
+        ok("one physical camera and microphone (plus default alias) do not add a dock control",
+            filming() && devicesButton.hidden);
+        turnOff();
+        available = [camera1, camera2, mic1, mic2, alias];
+        await micOn();
+        ok("voice-only mode offers only microphone selection", $("camera-choice").hidden && !$("mic-choice").hidden);
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("voice-only microphone choice requests the selected mic without video",
+            !filming() && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && !mediaRequests.at(-1).video);
+        const beforeMissing = stream.getTracks();
+        available = [camera1, camera2, mic1, alias]; // stale option, removed before selection
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("device unplugged during selection falls back and releases replaced tracks",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && beforeMissing.every(track => track.readyState === "ended")
+            && devicesButton.hidden && loadDevicePrefs().audio === "");
+        turnOff();
+        available = [camera1, camera2, mic1, mic2, alias];
+        await micOn({ ...devicePrefs, audio: "mic-2" });
+        const beforeDenied = stream.getTracks();
+        denyDevice = true;
+        micDevice.value = "mic-1"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("rejected device selection releases tracks and retains previous preference",
+            !stream && beforeDenied.every(track => track.readyState === "ended")
+            && recordButton.hidden && devicesButton.hidden && !micButton.disabled
+            && loadDevicePrefs().audio === "mic-2");
+        denyDevice = false;
+        await micOn();
+        ok("reopening after selection denial still uses previous choice",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2");
+        turnOff();
+        localStorage.removeItem("teleprompter-devices");
+        devicePrefs = loadDevicePrefs();
+        stub(navigator.mediaDevices, "enumerateDevices", realEnumerateDevices);
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+
         localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
         speed.value = "20";
         setFont(48);

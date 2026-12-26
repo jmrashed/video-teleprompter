@@ -292,6 +292,66 @@ addEventListener("load", () => setTimeout(async () => {
         let emptyThrew = false;
         try { useText(""); } catch { emptyThrew = true; }
         ok("rejects empty script without showing WPM", emptyThrew && $("wpm").textContent === "");
+
+        // Switch languages without loading, resetting or translating the user's script.
+        useText(long);
+        moveBy(-(startPos() - endPos()) / 2);
+        target.value = "60";
+        setFrame("9:16");
+        const savedScript = localStorage.getItem("teleprompter");
+        const savedPosition = position;
+        const savedSettings = [speed.value, fontSize, columnWidth, target.value, frameShape];
+        const chooseLanguage = value => {
+            languageSelect.value = value;
+            languageSelect.dispatchEvent(new Event("change"));
+        };
+        chooseLanguage("pt-BR");
+        ok("Portuguese UI and document language", document.documentElement.lang === "pt-BR"
+            && document.title === "Teleprompter de vídeo"
+            && $("welcome").querySelector("h1").textContent === "Adicione seu roteiro"
+            && $("editor-text").placeholder.startsWith("Cole ou digite")
+            && languageSelect.getAttribute("aria-label") === "Idioma"
+            && playButton.textContent.trim() === "Reproduzir");
+        ok("language change preserves script, settings and place", speech.textContent === long
+            && localStorage.getItem("teleprompter") === savedScript && position === savedPosition
+            && JSON.stringify(savedSettings) === JSON.stringify([speed.value, fontSize, columnWidth, target.value, frameShape]));
+        ok("Portuguese status, frame guide and current toast",
+            $("wpm").textContent.endsWith(" PPM") && $("time-left").textContent.startsWith("Restam ")
+            && /acima|abaixo|Cabe em/.test($("fit").textContent)
+            && document.querySelector('[data-action="frame"] .tip').textContent === "Guia de enquadramento: 9:16"
+            && $("toast-text").textContent === "Roteiro carregado");
+        await openFile(new File(["x"], "example.exe"));
+        ok("Portuguese file error preserves filename", $("toast-text").textContent
+            === "Não foi possível abrir example.exe: use um arquivo .txt, .md ou .json");
+        stub(navigator.mediaDevices, "getUserMedia", async () => {
+            throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+        });
+        await cameraOn();
+        ok("Portuguese camera permission error", $("toast-text").textContent.startsWith("Permita o acesso à câmera"));
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+        await micOn();
+        ok("Portuguese active microphone label", micButton.textContent === "Desligar microfone");
+        chooseLanguage("en");
+        ok("English is restored without turning the microphone off", !!stream && micButton.textContent === "Microphone off"
+            && document.documentElement.lang === "en" && $("wpm").textContent.endsWith(" WPM"));
+        turnOff();
+        chooseLanguage("pt-BR");
+        openSharePanel();
+        ok("Portuguese share panel and links", $("share-title").textContent === "Compartilhar o teleprompter de vídeo"
+            && decodeURIComponent(shareDialog.querySelector('[data-network="x"]').href).includes("Um teleprompter gratuito"));
+        stub(navigator, "clipboard", { writeText: async () => {} });
+        await copyLink();
+        ok("Portuguese copy confirmation", copyButton.textContent === "Copiado ✓");
+        shareDialog.close();
+        ok("language choice saved", localStorage.getItem("teleprompter-language") === "pt-BR");
+        setLanguage("unsupported");
+        ok("unknown language falls back to English", document.documentElement.lang === "en");
+        setLanguage(localStorage.getItem("teleprompter-language"));
+        ok("saved language restores", languageSelect.value === "pt-BR" && document.documentElement.lang === "pt-BR");
+        chooseLanguage("en");
+        ok("English choice is saved again", localStorage.getItem("teleprompter-language") === "en");
+        setFrame("off");
+
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

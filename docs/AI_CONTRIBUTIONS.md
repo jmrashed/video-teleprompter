@@ -50,6 +50,9 @@ If you are unsure, pick the higher level.
   python scripts/ai_report.py
   ```
 
+  The latest generated copy, with one row per merged branch, is
+  [AI_CONTRIBUTION_REPORT.md](AI_CONTRIBUTION_REPORT.md).
+
 The report decides each pull request's level from the first of these that it finds:
 
 1. An `ai: none`, `ai: assisted` or `ai: agent` label, which maintainers can add by hand.

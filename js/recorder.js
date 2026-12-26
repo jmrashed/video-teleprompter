@@ -1,54 +1,106 @@
-// Camera preview behind the script, and video recording. Uses teleprompter.js.
-const preview = $("preview"), cameraButton = $("camera-button"), recordButton = $("record-button"), saveLink = $("save-video");
-let camera = null;          // the live MediaStream
+// Camera preview behind the script, and video or voice-only recording. Uses teleprompter.js.
+const preview = $("preview"), cameraButton = $("camera-button"), micButton = $("mic-button"),
+    recordButton = $("record-button"), formatSelect = $("format"), saveLink = $("save-video");
+let stream = null;          // the live camera or microphone MediaStream
 let recorder = null;
 let waiting = false;        // Record was pressed, the countdown is still running
 let recordTimer, screenLock;
 
+// Formats worth offering, best first. The list shows only those this browser can record.
+const FORMATS = {
+    video: [
+        { type: "video/mp4;codecs=avc1,mp4a.40.2", label: "MP4" },
+        { type: "video/mp4", label: "MP4" },
+        { type: "video/webm;codecs=vp9,opus", label: "WebM" },
+        { type: "video/webm", label: "WebM" },
+    ],
+    audio: [
+        { type: "audio/mp4;codecs=mp4a.40.2", label: "M4A" },
+        { type: "audio/mp4", label: "M4A" },
+        { type: "audio/webm;codecs=opus", label: "WebM" },
+        { type: "audio/ogg;codecs=opus", label: "OGG" },
+    ],
+};
+
+function extensionFor(type) {
+    return { "video/mp4": "mp4", "audio/mp4": "m4a", "audio/ogg": "ogg" }[type.split(";")[0]] || "webm";
+}
+
+function listFormats(kind) {
+    const offered = new Set();
+    formatSelect.replaceChildren(...FORMATS[kind]
+        .filter(f => MediaRecorder.isTypeSupported(f.type) && !offered.has(f.label) && offered.add(f.label))
+        .map(f => new Option(f.label, f.type)));
+    formatSelect.hidden = formatSelect.options.length < 2;
+}
+
+async function turnOn(constraints) {
+    cameraButton.disabled = micButton.disabled = true; // no second request while the browser is asking
+    try {
+        turnOff();
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+    } finally {
+        cameraButton.disabled = micButton.disabled = false;
+    }
+    // unplugged, permission withdrawn or taken by a phone call: save and switch off
+    stream.getTracks().forEach(track => track.onended = turnOff);
+    listFormats(constraints.video ? "video" : "audio");
+    recordButton.hidden = false;
+}
+
 async function cameraOn() {
-    cameraButton.disabled = true; // no second request while the browser is asking
     const video = { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } };
     let silent = false;
     try {
         try {
-            camera = await navigator.mediaDevices.getUserMedia({ video, audio: true });
+            await turnOn({ video, audio: true });
         } catch (error) {
             if (error.name !== "NotFoundError") throw error;
-            camera = await navigator.mediaDevices.getUserMedia({ video, audio: false });
+            await turnOn({ video, audio: false });
             silent = true;
         }
-        preview.srcObject = camera;
-        // unplugged, permission withdrawn or taken by a phone call: save and switch off
-        camera.getTracks().forEach(track => track.onended = cameraOff);
+        preview.srcObject = stream;
         document.body.classList.add("filming");
         cameraButton.textContent = "Camera off";
-        recordButton.hidden = false;
         if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"
             : `Could not start the camera: ${error.message}`);
     }
-    cameraButton.disabled = false;
 }
 
-function cameraOff() {
-    stopRecording(); // the video so far is saved, not thrown away
-    camera?.getTracks().forEach(track => track.stop());
-    camera = preview.srcObject = null;
+async function micOn() {
+    try {
+        await turnOn({ audio: true });
+        micButton.textContent = "Microphone off";
+    } catch (error) {
+        toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
+            : error.name === "NotFoundError" ? "No microphone found"
+            : `Could not start the microphone: ${error.message}`);
+    }
+}
+
+function turnOff() {
+    stopRecording(); // the recording so far is saved, not thrown away
+    stream?.getTracks().forEach(track => track.stop());
+    stream = preview.srcObject = null;
     document.body.classList.remove("filming");
     cameraButton.textContent = "Camera";
+    micButton.textContent = "Microphone";
     recordButton.hidden = true;
 }
 
-// shortcut: the video is held in memory until you stop; write it to disk in pieces if long takes crash phones
+const filming = () => !!stream?.getVideoTracks().length;
+
+// shortcut: the recording is held in memory until you stop; write it to disk in pieces if long takes crash phones
 function beginRecording() {
     waiting = false;
-    const type = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t));
+    const type = formatSelect.value;
     const parts = [];
     let seconds = 0;
     try {
-        recorder = new MediaRecorder(camera, type ? { mimeType: type } : {});
+        recorder = new MediaRecorder(stream, type ? { mimeType: type } : {});
         recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
         recorder.onstop = () => save(new Blob(parts, { type: recorder?.mimeType || parts[0]?.type || type }));
         recorder.start(1000);
@@ -57,6 +109,7 @@ function beginRecording() {
         recordButton.textContent = "● Record";
         return toast(`Could not record: ${error.message}`);
     }
+    formatSelect.disabled = true;
     recordButton.textContent = "■ Stop";
     const show = () => $("recording").textContent = `● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     show();
@@ -78,23 +131,26 @@ function recordingTimestamp(date) {
     return `${day}T${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
 }
 
-function save(video) {
+function save(recording) {
     clearInterval(recordTimer);
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
     screenLock = recorder = null;
     recordButton.textContent = "● Record";
-    if (!video.size) return toast("Nothing was recorded");
+    formatSelect.disabled = false;
+    if (!recording.size) return toast("Nothing was recorded");
 
+    const kind = recording.type.startsWith("audio/") ? "audio" : "video";
     URL.revokeObjectURL(saveLink.href);
-    saveLink.href = URL.createObjectURL(video);
-    saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${video.type.includes("mp4") ? "mp4" : "webm"}`;
+    saveLink.href = URL.createObjectURL(recording);
+    saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${extensionFor(recording.type)}`;
+    saveLink.textContent = `Save ${kind}`;
     saveLink.hidden = false; // stays, in case the automatic download is blocked
     saveLink.click();
-    toast("Video saved to your downloads");
+    toast(`${kind === "audio" ? "Audio" : "Video"} saved to your downloads`);
 }
 
-// Record: countdown from the top, then film and scroll together.
+// Record: countdown from the top, then record and scroll together.
 function record() {
     if (recorder) { pause(); stopRecording(); return; }
     if (waiting) { pause(); return; }
@@ -107,12 +163,12 @@ function record() {
 
 addEventListener("scrollstart", () => { if (waiting) beginRecording(); });
 addEventListener("scrollstop", () => {
-    if (!waiting) return; // pausing the text does not stop the video
+    if (!waiting) return; // pausing the text does not stop the recording
     waiting = false;
     recordButton.textContent = "● Record";
 });
 addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
 
-cameraButton.addEventListener("click", () => camera ? cameraOff() : cameraOn());
-recordButton.addEventListener("click", record);
-cameraButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
+micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
+cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

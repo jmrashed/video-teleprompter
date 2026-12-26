@@ -65,7 +65,9 @@
     </div>
     <div class="group">
         <button id="camera-button" title="Show your camera behind the script">Camera</button>
-        <button id="record-button" title="Record a video while you read" hidden>● Record</button>
+        <button id="mic-button" title="Record your voice only, without the camera">Microphone</button>
+        <button id="record-button" title="Record while you read" hidden>● Record</button>
+        <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
         <a id="save-video" hidden>Save video</a>
     </div>
     <div class="group">
@@ -126,7 +128,7 @@
             <dt>F</dt><dd>Full screen</dd>
         </dl>
         <p>You can also drag the text, use the mouse wheel, or drop a script file on the page.</p>
-        <p>To film yourself, press Camera, then Record. Stop saves the video to your downloads.</p>
+        <p>To film yourself, press Camera, then Record. For voice only, press Microphone instead. Stop saves the recording to your downloads, in the format chosen next to Record.</p>
         <div class="group"><button class="primary">Close</button></div>
     </form>
 </dialog>

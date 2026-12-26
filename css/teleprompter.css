@@ -181,6 +181,10 @@ dialog a { color: var(--cue); }
 #take-video.sound-only { height: 64px; }
 #take .group { flex-wrap: wrap; }
 
+#logo { position: fixed; z-index: 1; cursor: grab; touch-action: none; border-radius: 4px; }
+#logo:hover, #logo:focus-visible { outline: 2px dashed var(--cue); outline-offset: 4px; }
+#logo:active { cursor: grabbing; }
+
 /* Reading marker: look here, close to the camera */
 .cue {
     position: fixed;

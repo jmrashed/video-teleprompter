@@ -17,6 +17,7 @@
 <link href="css/teleprompter.css" rel="stylesheet">
 <script src="js/teleprompter.js" defer></script>
 <script src="js/recorder.js" defer></script>
+<script src="js/overlay.js" defer></script>
 <script src="js/share.js" defer></script>
 <script src="js/extras.js" defer></script>
 </head>
@@ -56,6 +57,9 @@
     <symbol id="i-demo" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z"/></symbol>
     <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
     <symbol id="i-install" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></symbol>
+    <symbol id="i-subtitle" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 12h4M14 12h3M7 16h7"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></symbol>
+    <symbol id="i-no-logo" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M3 3l18 18"/></symbol>
 </svg>
 
 <video id="preview" muted autoplay playsinline></video>
@@ -63,6 +67,7 @@
 <time id="clock"><span id="clock-time"></span><span id="clock-date"></span></time>
 <div id="recording"></div>
 <div id="stage"><div id="speech"></div></div>
+<img id="logo" alt="Your logo. Drag it, or move it with the arrow keys" tabindex="0" draggable="false" hidden>
 <main id="welcome" hidden>
     <h1>Add your speech</h1>
     <p>Free, with no sign-up. Your script and recordings stay on this device.</p>
@@ -124,6 +129,9 @@
         <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip">Camera</span></button>
         <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip">Microphone</span></button>
         <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip">Record</span></button>
+        <button type="button" id="subtitle-button" aria-pressed="false" hidden><svg class="line" aria-hidden="true"><use href="#i-subtitle"/></svg><span class="tip">Subtitles in the video</span></button>
+        <button type="button" id="logo-button" hidden><svg class="line" aria-hidden="true"><use href="#i-logo"/></svg><span class="tip">Add logo</span></button>
+        <input type="file" id="logo-input" accept="image/*" hidden>
         <span id="mic-level" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="Microphone level" hidden><span></span></span>
         <button type="button" data-action="frame"><svg class="line" aria-hidden="true"><use href="#i-frame"/></svg><span class="tip" data-key="G">Framing guide: off</span></button>
         <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
@@ -221,6 +229,7 @@
         </dl>
         <p>You can also drag the text, use the mouse wheel, or drop a script file on the page.</p>
         <p>To film yourself, press Camera, then Record. For voice only, press Microphone instead. Stop lets you watch the take, then save it in the format chosen next to Record or delete it.</p>
+        <p>With the camera on you can add subtitles, taken from the line at the arrows, and a logo you can drag into place. Both are drawn into the saved video.</p>
         <p><a href="https://github.com/jmrashed/video-teleprompter/fork" target="_blank" rel="noopener">Fork the project on GitHub</a></p>
         <div class="group"><button class="primary">Close</button></div>
     </form>

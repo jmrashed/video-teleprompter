@@ -95,6 +95,7 @@ async function cameraOn() {
         document.body.classList.add("filming");
         setButton(cameraButton, "camera-off", "Camera off");
         cameraButton.classList.add("on");
+        showOverlayTools();
         if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
         toast(error.name === "NotAllowedError"
@@ -126,6 +127,7 @@ function turnOff() {
     cameraButton.classList.remove("on");
     micButton.classList.remove("on");
     recordButton.hidden = true;
+    showOverlayTools();
 }
 
 const filming = () => !!stream?.getVideoTracks().length;
@@ -137,12 +139,13 @@ function beginRecording() {
     const parts = [];
     let seconds = 0;
     try {
-        recorder = new MediaRecorder(stream, type ? { mimeType: type } : {});
+        recorder = new MediaRecorder(composeStream(stream), type ? { mimeType: type } : {});
         recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
         recorder.onstop = () => save(new Blob(parts, { type: recorder?.mimeType || parts[0]?.type || type }));
         recorder.start(1000);
     } catch (error) {
         recorder = null;
+        stopCompose();
         setButton(recordButton, "record", "Record");
         return toast(`Could not record: ${error.message}`);
     }
@@ -173,6 +176,7 @@ function save(recording) {
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
     screenLock = recorder = null;
+    stopCompose();
     setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
     if (!recording.size) return toast("Nothing was recorded");

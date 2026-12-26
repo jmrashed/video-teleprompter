@@ -9,6 +9,23 @@ addEventListener("load", () => setTimeout(async () => {
     try {
         ok("recording timestamp uses local time after midnight",
             recordingTimestamp(new Date(2026, 0, 2, 0, 5, 9)) === "2026-01-02T00-05-09");
+        ok("every icon button has a name and an existing icon",
+            [...document.querySelectorAll(".dock button, .github button, .github a")].every(button => button.textContent.trim()
+                && document.querySelector(button.querySelector("use").getAttribute("href"))));
+        ready = false; render();
+        ok("first visit offers the next step", !$("welcome").hidden);
+        click("sample");
+        ok("sample script loads and hides the welcome", ready && speech.textContent === SAMPLE && $("welcome").hidden);
+        target.value = "60"; target.dispatchEvent(new Event("change"));
+        ok("target length says over or under", /(over|under|fits).* 60 s/.test($("fit").textContent));
+        target.value = "0"; render();
+        ok("no target says nothing", $("fit").textContent === "");
+        key("KeyG");
+        ok("G shows the 9:16 guide", !$("frame").hidden && $("frame").dataset.label === "9:16");
+        const box = $("frame").getBoundingClientRect();
+        ok("guide keeps its shape", Math.abs(box.width / box.height - 9 / 16) < 0.01);
+        key("KeyG"); key("KeyG"); click("frame");
+        ok("guide cycles back to off", $("frame").hidden && frameShape === "off");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));
@@ -38,6 +55,7 @@ addEventListener("load", () => setTimeout(async () => {
         playButton.click(); ok("countdown", $("countdown").textContent === "3");
         key("Space", true); ok("held Space is ignored", !!countTimer);
         await sleep(3500); ok("plays after countdown", playing);
+        ok("play button shows the pause icon while playing", playButton.querySelector("use").getAttribute("href") === "#i-pause");
         await sleep(2600);
         key("PageDown"); ok("PageDown keeps controls hidden while playing", document.body.classList.contains("idle"));
         key("ArrowUp"); ok("ArrowUp shows controls while playing", !document.body.classList.contains("idle"));
@@ -76,7 +94,9 @@ addEventListener("load", () => setTimeout(async () => {
 
         HTMLAnchorElement.prototype.click = function () {}; // no real download in tests
         const supported = () => [...formatSelect.options].every(option => MediaRecorder.isTypeSupported(option.value));
-        await cameraOn(); ok("camera starts", !!stream && !recordButton.hidden);
+        const until = async test => { for (let i = 0; i < 50 && !test(); i++) await sleep(100); };
+        cameraButton.click(); await until(() => filming());
+        ok("Camera button starts the camera", !!stream && !recordButton.hidden);
         ok("format list has only video formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
         ok("format list is shown only when there is a choice", formatSelect.hidden === (formatSelect.options.length < 2));
@@ -95,8 +115,8 @@ addEventListener("load", () => setTimeout(async () => {
         stream.getTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
         ok("lost camera saves the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:"));
 
-        await micOn();
-        ok("microphone starts without the camera",
+        micButton.click(); await until(() => stream && !filming());
+        ok("Microphone button starts the microphone without the camera",
             !!stream && stream.getVideoTracks().length === 0 && !recordButton.hidden && !document.body.classList.contains("filming") && micButton.textContent === "Microphone off");
         ok("format list has only audio formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("audio/")));

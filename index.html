@@ -22,61 +22,115 @@
 
 <body>
 
+<svg hidden>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+    <symbol id="i-cancel" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-speed" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-smaller" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M4.7 14h6.6M16 12h6"/></symbol>
+    <symbol id="i-bigger" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M4.7 14h6.6M16 12h6M19 9v6"/></symbol>
+    <symbol id="i-width" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></symbol>
+    <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4M3 3l18 18"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
+    <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></symbol>
+    <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol>
+    <symbol id="i-fork" viewBox="0 0 24 24"><path d="M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 13V9M9 2h6"/></symbol>
+</svg>
+
 <video id="preview" muted autoplay playsinline></video>
+<div id="frame" hidden></div>
 <div id="recording"></div>
 <div id="stage"><div id="speech"></div></div>
+<main id="welcome" hidden>
+    <h1>Add your speech</h1>
+    <p>Free, with no sign-up. Your script and recordings stay on this device.</p>
+    <div class="actions">
+        <button type="button" data-action="paste" class="primary"><svg class="line" aria-hidden="true"><use href="#i-paste"/></svg>Paste script</button>
+        <button type="button" data-action="open"><svg class="line" aria-hidden="true"><use href="#i-open"/></svg>Open file</button>
+        <button type="button" data-action="sample"><svg class="line" aria-hidden="true"><use href="#i-play"/></svg>Try a sample</button>
+    </div>
+    <p>You can also drop a script file on the page.</p>
+</main>
 <div class="cue left"></div>
 <div class="cue right"></div>
 <div id="progress"></div>
 <nav class="github" aria-label="Share this project">
-    <button id="share-button" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="line"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Share</button>
-    <a href="https://github.com/jmrashed/video-teleprompter" target="_blank" rel="noopener">★ Star on GitHub</a>
-    <a href="https://github.com/jmrashed/video-teleprompter/fork" target="_blank" rel="noopener">Fork</a>
+    <button id="share-button" type="button" aria-haspopup="dialog"><svg class="line" aria-hidden="true"><use href="#i-share"/></svg><span class="tip">Share</span></button>
+    <a href="https://github.com/jmrashed/video-teleprompter" target="_blank" rel="noopener"><svg class="line" aria-hidden="true"><use href="#i-star"/></svg><span class="tip">Star on GitHub</span></a>
+    <a href="https://github.com/jmrashed/video-teleprompter/fork" target="_blank" rel="noopener"><svg class="line" aria-hidden="true"><use href="#i-fork"/></svg><span class="tip">Fork on GitHub</span></a>
 </nav>
 <div id="countdown" aria-live="assertive"></div>
 <div id="toast" role="status" hidden><span id="toast-text"></span><button id="undo-button">Undo</button></div>
 
 <div class="dock">
-    <div class="group">
-        <button data-action="restart" title="Start again (R)" aria-label="Start again">↺</button>
-        <button data-action="back" title="Go back (Page Up)">Back</button>
-        <button id="play-button" title="Play or pause (Space)">▶ Play</button>
-        <button data-action="next" title="Go forward (Page Down)">Forward</button>
+    <div class="group transport">
+        <button type="button" data-action="restart"><svg class="line" aria-hidden="true"><use href="#i-restart"/></svg><span class="tip" data-key="R">Start again</span></button>
+        <button type="button" data-action="back"><svg class="line" aria-hidden="true"><use href="#i-back"/></svg><span class="tip" data-key="Page Up">Go back</span></button>
+        <button type="button" id="play-button"><svg class="line solid" aria-hidden="true"><use href="#i-play"/></svg><span class="tip" data-key="Space">Play</span></button>
+        <button type="button" data-action="next"><svg class="line" aria-hidden="true"><use href="#i-forward"/></svg><span class="tip" data-key="Page Down">Go forward</span></button>
     </div>
-    <div class="group">
-        <label class="name" for="speed">Speed</label>
-        <button data-action="slower" title="Slower (Down arrow)" aria-label="Slower">−</button>
+    <div class="group well">
+        <label class="name" for="speed"><svg class="line" aria-hidden="true"><use href="#i-speed"/></svg><span class="sr">Speed</span></label>
+        <button type="button" data-action="slower"><svg class="line" aria-hidden="true"><use href="#i-minus"/></svg><span class="tip" data-key="↓">Slower</span></button>
         <input type="range" id="speed" min="5" max="150" step="5" value="20">
         <output id="speed-value"></output>
-        <button data-action="faster" title="Faster (Up arrow)" aria-label="Faster">+</button>
+        <button type="button" data-action="faster"><svg class="line" aria-hidden="true"><use href="#i-plus"/></svg><span class="tip" data-key="↑">Faster</span></button>
     </div>
-    <div class="group">
-        <span class="name">Text</span>
-        <button data-action="smaller" title="Smaller text (-)" aria-label="Smaller text">A−</button>
-        <output id="font-value"></output>
-        <button data-action="bigger" title="Bigger text (+)" aria-label="Bigger text">A+</button>
+    <div class="group well">
+        <button type="button" data-action="smaller"><svg class="line" aria-hidden="true"><use href="#i-smaller"/></svg><span class="tip" data-key="−">Smaller text</span></button>
+        <output id="font-value" aria-label="Text size"></output>
+        <button type="button" data-action="bigger"><svg class="line" aria-hidden="true"><use href="#i-bigger"/></svg><span class="tip" data-key="+">Bigger text</span></button>
     </div>
-    <div class="group width-control">
-        <label class="name" for="width">Width</label>
+    <div class="group well width-control">
+        <label class="name" for="width"><svg class="line" aria-hidden="true"><use href="#i-width"/></svg><span class="sr">Width</span></label>
         <input type="range" id="width" min="10" max="40" step="2" value="22">
         <output id="width-value"></output>
     </div>
-    <div class="group">
-        <button id="camera-button" title="Show your camera behind the script">Camera</button>
-        <button id="mic-button" title="Record your voice only, without the camera">Microphone</button>
-        <button id="record-button" title="Record while you read" hidden>● Record</button>
+    <div class="group well target-control">
+        <label class="name" for="target"><svg class="line" aria-hidden="true"><use href="#i-timer"/></svg><span class="sr">Target length</span></label>
+        <select id="target" title="Check the script against a video length">
+            <option value="0">No target</option>
+            <option value="15">15 s</option>
+            <option value="30">30 s</option>
+            <option value="60">60 s</option>
+        </select>
+    </div>
+    <div class="group well">
+        <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip">Camera</span></button>
+        <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip">Microphone</span></button>
+        <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip">Record</span></button>
+        <button type="button" data-action="frame"><svg class="line" aria-hidden="true"><use href="#i-frame"/></svg><span class="tip" data-key="G">Framing guide: off</span></button>
         <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
         <a id="save-video" hidden>Save video</a>
     </div>
-    <div class="group">
+    <div class="group well">
+        <button type="button" data-action="paste"><svg class="line" aria-hidden="true"><use href="#i-paste"/></svg><span class="tip">Paste script</span></button>
+        <button type="button" data-action="open"><svg class="line" aria-hidden="true"><use href="#i-open"/></svg><span class="tip">Open file</span></button>
+        <input type="file" id="file-input" accept=".txt,.md,.markdown,.json,text/plain,text/markdown,application/json" hidden>
+        <button type="button" data-action="mirror" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#i-mirror"/></svg><span class="tip" data-key="M">Mirror text</span></button>
+        <button type="button" data-action="fullscreen"><svg class="line" aria-hidden="true"><use href="#i-fullscreen"/></svg><span class="tip" data-key="F">Full screen</span></button>
+        <button type="button" data-action="help" class="keys-only"><svg class="line" aria-hidden="true"><use href="#i-help"/></svg><span class="tip">Keyboard shortcuts</span></button>
+    </div>
+    <div class="status">
         <span id="time-left"></span>
         <span id="wpm"></span>
-        <button data-action="paste">Paste<span class="long"> script</span></button>
-        <button data-action="open" title="Open a .txt, .md or .json file">Open<span class="long"> file</span></button>
-        <input type="file" id="file-input" accept=".txt,.md,.markdown,.json,text/plain,text/markdown,application/json" hidden>
-        <button data-action="mirror" title="Mirror the text, for teleprompter glass (M)" aria-pressed="false">Mirror</button>
-        <button data-action="fullscreen" title="Full screen (F)" aria-label="Full screen">⛶</button>
-        <button data-action="help" class="keys-only" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
+        <span id="fit"></span>
     </div>
 </div>
 
@@ -122,6 +176,7 @@
             <dt>+ −</dt><dd>Bigger or smaller text</dd>
             <dt>Page Up, Page Down</dt><dd>Go back or forward</dd>
             <dt>R</dt><dd>Start again</dd>
+            <dt>G</dt><dd>Framing guide for 9:16, 1:1 or 16:9. The recording is not cropped.</dd>
             <dt>M</dt><dd>Mirror the text, for teleprompter glass</dd>
             <dt>F</dt><dd>Full screen</dd>
         </dl>

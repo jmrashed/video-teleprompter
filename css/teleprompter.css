@@ -85,36 +85,65 @@ body {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
 }
+#target { height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+#target option { background: var(--key); }
+#target:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 #save-video { color: var(--cue); padding: 8px 4px; }
-#format {
-    height: 44px;
-    padding: 0 8px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--key);
-    color: var(--text);
-    font: inherit;
-    font-size: 17px;
-    cursor: pointer;
+/* Framing guide: what is left after cropping the video, centred on the picture */
+#frame {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(100vw, 100dvh * var(--ratio));
+    height: max-content;
+    aspect-ratio: var(--ratio);
+    border: 2px dashed var(--cue);
+    pointer-events: none;
 }
-#format:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
+#frame::after { content: attr(data-label); position: absolute; top: 58px; left: 8px; color: var(--cue); font-size: 13px; }
+.filming #frame {
+    --video: 1.7778;
+    width: min(100vw, 100dvh * var(--video), 100vw / var(--video) * var(--ratio), 100dvh * var(--ratio));
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / .6);
+}
+
+/* First visit: say what this is and offer the next step */
+#welcome {
+    position: fixed;
+    top: 45%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(560px, calc(100% - 80px));
+    text-align: center;
+}
+#welcome h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); }
+#welcome p { margin: 12px 0; color: var(--muted); line-height: 1.45; }
+#welcome .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; }
+#welcome button { display: inline-flex; align-items: center; gap: 8px; }
+#welcome svg { width: 20px; height: 20px; }
 
 /* Project links: out of the way while reading or recording */
 .github { position: fixed; top: 14px; right: 14px; z-index: 1; display: flex; gap: 8px; }
 .github a, .github button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
     min-width: 0;
-    height: auto;
-    padding: 8px 14px;
+    height: 40px;
+    padding: 0;
     border-radius: 12px;
     background: var(--key);
     color: var(--text);
-    font-size: 15px;
-    text-decoration: none;
 }
 .github a:hover { background: #363641; }
 .github a:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
-#share-button { display: inline-flex; align-items: center; gap: 6px; color: var(--cue); font-weight: 700; }
-#share-button svg { width: 16px; height: 16px; }
+.github svg { width: 20px; height: 20px; }
+.github #share-button { display: flex; gap: 8px; width: auto; padding: 0 14px; color: var(--cue); font-size: 15px; font-weight: 700; }
+/* Share shows its name: it is the one link meant for every visitor */
+.github #share-button .tip { position: static; padding: 0; background: none; color: inherit; font: inherit; opacity: 1; visibility: visible; }
+/* at the top of the screen, so the tooltips open downwards and stay inside the right edge */
+.github .tip { top: calc(100% + 8px); bottom: auto; right: 0; left: auto; translate: none; }
 .idle .github, body:has(#recording:not(:empty)) .github { display: none; }
 
 /* Reading marker: look here, close to the camera */
@@ -137,7 +166,7 @@ body {
     transform-origin: left;
 }
 
-/* Controls */
+/* Controls: one toolbar, related tools share a well */
 .dock {
     position: fixed;
     bottom: 18px;
@@ -149,16 +178,19 @@ body {
     flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    gap: 10px 26px;
-    padding: 12px 18px;
+    gap: 8px 12px;
+    padding: 8px 12px;
     background: var(--dock);
-    border-radius: 22px;
+    border: 1px solid var(--key);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / .6);
     transition: opacity .3s;
 }
 .idle .dock { opacity: 0; pointer-events: none; }
 .idle .dock:has(:focus-visible) { opacity: 1; pointer-events: auto; }
 .idle { cursor: none; }
-.group { display: flex; align-items: center; gap: 8px; }
+.group { display: flex; align-items: center; gap: 2px; }
+.well { padding: 3px; border-radius: 13px; background: #202027; }
 button {
     min-width: 44px;
     height: 44px;
@@ -172,20 +204,85 @@ button {
     cursor: pointer;
 }
 button:hover { background: #363641; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
-#play-button {
-    width: 116px;
-    height: 56px;
-    border-radius: 28px;
+button:focus-visible, input:focus-visible, #format:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
+
+/* Icon buttons. The name is read by screen readers and shown as a tooltip. */
+.dock button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    border-radius: 10px;
+    background: transparent;
+}
+.dock button:hover { background: #363641; }
+.dock svg { width: 20px; height: 20px; }
+.dock svg.solid { fill: currentColor; }
+.tip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--text);
+    color: #17171c;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+}
+.tip[data-key]::after { content: attr(data-key); margin-left: 8px; color: #6a6a73; }
+button:focus-visible .tip, a:focus-visible .tip { opacity: 1; visibility: visible; }
+@media (hover: hover) {
+    button:hover .tip, a:hover .tip { opacity: 1; visibility: visible; transition: opacity .1s .35s, visibility 0s .35s; }
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.transport { gap: 4px; }
+.dock #play-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 120px;
+    height: 46px;
+    border-radius: 23px;
     background: var(--cue);
     color: #17120a;
     font-weight: 700;
-    font-size: 19px;
+    font-size: 17px;
 }
-.name { color: var(--muted); font-size: 15px; }
-output { min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
-#speed, #width { width: 100px; accent-color: var(--cue); }
-#time-left, #wpm { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.dock #play-button:hover { background: #ffd175; }
+/* the play button names itself, so it needs no tooltip */
+#play-button .tip { position: static; translate: none; padding: 0; background: none; color: inherit; font: inherit; opacity: 1; visibility: visible; }
+#play-button .tip::after { content: none; }
+
+.dock button.on, .dock button[aria-pressed="true"] { background: rgb(255 194 71 / .16); color: var(--cue); }
+#record-button { color: #ff5a52; }
+body:has(#recording:not(:empty)) .dock #record-button { background: #d92d25; color: #fff; }
+#format {
+    height: 40px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+#format option { background: var(--key); color: var(--text); }
+#save-video { color: var(--cue); padding: 8px; font-size: 14px; }
+.name { display: grid; place-items: center; width: 32px; color: var(--muted); }
+output { min-width: 2.2em; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
+#speed, #width { width: 90px; accent-color: var(--cue); }
+.status { display: flex; flex-direction: column; min-width: 5.5em; color: var(--muted); font-size: 13px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 
 dialog {
     width: min(720px, calc(100% - 24px));
@@ -311,20 +408,19 @@ dt { font-weight: 700; color: var(--cue); }
 dd { margin: 0; }
 
 @media (max-width: 700px) {
-    .keys-only { display: none; }
+    .dock .keys-only { display: none; }
     #speed, .width-control { display: none; }
-    .dock { gap: 8px 16px; padding: 10px; }
+    .dock { gap: 8px; padding: 8px; }
 }
 /* Sideways phones: one slim row, so more of the speech stays visible.
    Keep this after the width rules so it wins when both match. */
 @media (max-height: 500px) {
-    .dock { bottom: 4px; padding: 6px 8px; gap: 6px 10px; border-radius: 16px; }
-    .group { gap: 4px; }
-    button, #format { min-width: 40px; height: 40px; padding: 0 8px; font-size: 14px; }
-    #play-button { width: 84px; height: 40px; font-size: 15px; }
+    .dock { bottom: 4px; padding: 4px 6px; gap: 4px 6px; border-radius: 14px; }
+    .well { padding: 1px; }
+    .dock button { min-width: 36px; height: 40px; }
+    .dock #play-button { width: 96px; height: 40px; font-size: 15px; }
     output { min-width: 2em; font-size: 14px; }
-    #time-left, #wpm { font-size: 13px; }
-    .name, .long, .keys-only, #speed, .width-control, #time-left, #wpm { display: none; }
+    .name, .dock .keys-only, #speed, .target-control, .width-control, .status { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
     .dock, .share-targets span { transition: none; }

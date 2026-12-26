@@ -79,7 +79,7 @@ addEventListener("load", () => setTimeout(async () => {
         ok("format list has only video formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
         ok("format list is shown only when there is a choice", formatSelect.hidden === (formatSelect.options.length < 2));
-        restart(); record(); ok("record waits for countdown", waiting && !recorder);
+        restart(); recordButton.click(); ok("Record button waits for countdown", waiting && !recorder);
         pause(); ok("countdown can be cancelled", !waiting && !recorder);
         record(); await sleep(4500); ok("records after countdown", recorder?.state === "recording");
         ok("format cannot change while recording", formatSelect.disabled);

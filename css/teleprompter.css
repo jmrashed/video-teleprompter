@@ -79,7 +79,7 @@ body {
 .filming #speech { text-shadow: 0 2px 8px #000, 0 0 2px #000; }
 #recording {
     position: fixed;
-    top: 14px;
+    top: 62px;
     left: 16px;
     color: #ff5a52;
     font-weight: 700;
@@ -145,6 +145,35 @@ body {
 /* at the top of the screen, so the tooltips open downwards and stay inside the right edge */
 .github .tip { top: calc(100% + 8px); bottom: auto; right: 0; left: auto; translate: none; }
 .idle .github, body:has(#recording:not(:empty)) .github { display: none; }
+
+dialog.small { width: min(360px, calc(100% - 24px)); text-align: center; }
+dialog h2 { margin: 0; font-size: 22px; }
+dialog a { color: var(--cue); }
+.qr { width: 100%; max-width: 260px; align-self: center; border-radius: 12px; }
+#demo-video { width: 100%; max-height: 65vh; border-radius: 12px; background: var(--black); }
+/* scanning a code only makes sense from another screen */
+@media (pointer: coarse) { .github #phone-button { display: none; } }
+
+/* Clock: quiet in the corner. While the text moves only the time stays, dimmed. */
+#clock {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+#clock-time { font-size: 19px; font-weight: 700; }
+#clock-date { color: var(--muted); font-size: 13px; }
+.idle #clock { opacity: .5; }
+.idle #clock-date { visibility: hidden; }
+/* narrow screens: the top buttons take the whole first row */
+@media (max-width: 560px) {
+    #clock { top: 62px; }
+    #recording { top: 108px; }
+}
 
 /* Reading marker: look here, close to the camera */
 .cue {

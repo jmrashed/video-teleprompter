@@ -52,6 +52,7 @@ It runs in your browser. No install, no account, no build step.
 - Adjustable speed and text size, remembered next time
 - Drag, mouse wheel or keys to move through the text
 - Framing guides for 9:16, 1:1 and 16:9, and a check against a 15, 30 or 60 second video length
+- Open it on your phone with a QR code, watch a short demo, send feedback, or install the hosted page as an app
 - Mirror mode for teleprompter glass, and full screen
 - Keeps the screen awake where the browser supports it
 - Share button: the phone's share sheet, or X, LinkedIn, Facebook, Reddit, WhatsApp, Telegram, email and a copy-link button

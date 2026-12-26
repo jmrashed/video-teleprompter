@@ -5,6 +5,35 @@ let stream = null;          // the live camera or microphone MediaStream
 let recorder = null;
 let waiting = false;        // Record was pressed, the countdown is still running
 let recordTimer, screenLock;
+let unsaved = false;        // there is a take that has not been saved or deleted
+let audioContext = null, levelTimer;
+const takeDialog = $("take"), takeVideo = $("take-video"), micLevel = $("mic-level");
+
+// a small bar that moves with your voice, so a dead microphone shows before the take
+function startMeter() {
+    if (!stream.getAudioTracks().length || !window.AudioContext) return;
+    audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 1024;
+    audioContext.createMediaStreamSource(stream).connect(analyser); // not to the speakers: no echo
+    audioContext.resume().catch(() => {});
+    const samples = new Float32Array(analyser.fftSize);
+    micLevel.hidden = false;
+    levelTimer = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        const loudness = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+        const level = Math.min(1, loudness * 5);
+        micLevel.firstElementChild.style.transform = `scaleY(${level})`;
+        micLevel.setAttribute("aria-valuenow", Math.round(level * 100));
+    }, 100);
+}
+
+function stopMeter() {
+    clearInterval(levelTimer);
+    audioContext?.close().catch(() => {});
+    audioContext = null;
+    micLevel.hidden = true;
+}
 
 // Formats worth offering, best first. The list shows only those this browser can record.
 const FORMATS = {
@@ -46,6 +75,7 @@ async function turnOn(constraints) {
     stream.getTracks().forEach(track => track.onended = turnOff);
     listFormats(constraints.video ? "video" : "audio");
     recordButton.hidden = false;
+    startMeter();
 }
 
 async function cameraOn() {
@@ -86,7 +116,8 @@ async function micOn() {
 }
 
 function turnOff() {
-    stopRecording(); // the recording so far is saved, not thrown away
+    stopRecording(); // the recording so far is kept, not thrown away
+    stopMeter();
     stream?.getTracks().forEach(track => track.stop());
     stream = preview.srcObject = null;
     document.body.classList.remove("filming");
@@ -151,15 +182,42 @@ function save(recording) {
     saveLink.href = URL.createObjectURL(recording);
     saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${extensionFor(recording.type)}`;
     saveLink.textContent = `Save ${kind}`;
-    saveLink.hidden = false; // stays, in case the automatic download is blocked
+    saveLink.hidden = false; // stays in the toolbar until the take is deleted
+    unsaved = true;
+    takeVideo.src = saveLink.href;
+    takeVideo.classList.toggle("sound-only", kind === "audio");
+    review();
+}
+
+// watch the last take, then keep it or delete it
+function review() {
+    pause();
+    $("take-again").hidden = !stream;
+    if (!takeDialog.open) takeDialog.showModal();
+}
+
+function saveTake() {
     saveLink.click();
-    toast(`${kind === "audio" ? "Audio" : "Video"} saved to your downloads`);
+    unsaved = false;
+    takeDialog.close();
+    toast("Saved to your downloads");
+}
+
+function deleteTake() {
+    URL.revokeObjectURL(saveLink.href);
+    saveLink.removeAttribute("href");
+    saveLink.hidden = true;
+    takeVideo.removeAttribute("src");
+    takeVideo.load();
+    unsaved = false;
+    takeDialog.close();
 }
 
 // Record: countdown from the top, then record and scroll together.
 function record() {
     if (recorder) { pause(); stopRecording(); return; }
     if (waiting) { pause(); return; }
+    if (unsaved) return review(); // a new take would replace one you have not kept
     if (!ready) return toast("Add your script first");
     if (playing) return beginRecording();
     waiting = true;
@@ -173,9 +231,13 @@ addEventListener("scrollstop", () => {
     waiting = false;
     setButton(recordButton, "record", "Record");
 });
-addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
+addEventListener("beforeunload", e => { if (recorder || unsaved) e.preventDefault(); });
 
 cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
 recordButton.addEventListener("click", record);
+saveLink.addEventListener("click", () => unsaved = false);
+$("take-save").addEventListener("click", saveTake);
+$("take-again").addEventListener("click", () => { deleteTake(); record(); });
+takeDialog.addEventListener("close", () => takeVideo.pause());
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

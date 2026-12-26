@@ -37,6 +37,7 @@
     <symbol id="i-bigger" viewBox="0 0 24 24"><path d="m3 18 5-12 5 12M4.7 14h6.6M16 12h6M19 9v6"/></symbol>
     <symbol id="i-width" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></symbol>
+    <symbol id="i-devices" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol>
     <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4M3 3l18 18"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
     <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
@@ -123,6 +124,7 @@
     <div class="group well">
         <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip">Camera</span></button>
         <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip">Microphone</span></button>
+        <button type="button" id="devices-button" hidden><svg class="line" aria-hidden="true"><use href="#i-devices"/></svg><span class="tip">Choose camera or microphone</span></button>
         <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip">Record</span></button>
         <button type="button" data-action="frame"><svg class="line" aria-hidden="true"><use href="#i-frame"/></svg><span class="tip" data-key="G">Framing guide: off</span></button>
         <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
@@ -142,6 +144,15 @@
         <span id="fit"></span>
     </div>
 </div>
+
+<dialog id="devices" aria-labelledby="devices-title">
+    <form method="dialog">
+        <h2 id="devices-title">Recording devices</h2>
+        <label id="camera-choice" hidden>Camera <select id="camera-device"></select></label>
+        <label id="mic-choice" hidden>Microphone <select id="mic-device"></select></label>
+        <div class="group"><button type="submit" class="primary">Done</button></div>
+    </form>
+</dialog>
 
 <dialog id="editor" aria-label="Your script">
     <form method="dialog">

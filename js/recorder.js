@@ -5,6 +5,136 @@ let stream = null;          // the live camera or microphone MediaStream
 let recorder = null;
 let waiting = false;        // Record was pressed, the countdown is still running
 let recordTimer, screenLock;
+const devicesButton = $("devices-button"), devicesDialog = $("devices"),
+    cameraDevice = $("camera-device"), micDevice = $("mic-device");
+let opening = false;
+let devicePrefs = loadDevicePrefs();
+
+function loadDevicePrefs() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("teleprompter-devices")) || {};
+        return { video: typeof saved.video === "string" ? saved.video : "",
+            audio: typeof saved.audio === "string" ? saved.audio : "" };
+    } catch { return { video: "", audio: "" }; }
+}
+
+function saveDevicePrefs(prefs) {
+    devicePrefs = prefs;
+    try { localStorage.setItem("teleprompter-devices", JSON.stringify(prefs)); } catch {}
+}
+
+// Chrome lists "default" and sometimes "communications" as microphone
+// aliases in addition to the physical inputs. They are not extra hardware.
+function physicalDevices(devices, kind) {
+    const ids = new Set();
+    return devices.filter(d => d.kind === kind && d.deviceId
+        && !["default", "communications"].includes(d.deviceId)
+        && !ids.has(d.deviceId) && ids.add(d.deviceId));
+}
+
+async function currentDevices() {
+    try { return await navigator.mediaDevices.enumerateDevices(); } catch { return []; }
+}
+
+function syncDeviceControls() {
+    devicesButton.disabled = cameraDevice.disabled = micDevice.disabled = opening || waiting || !!recorder;
+}
+
+function hideDevices(keepDialog = false) {
+    devicesButton.hidden = $("camera-choice").hidden = $("mic-choice").hidden = true;
+    if (!keepDialog && devicesDialog.open) devicesDialog.close();
+}
+
+async function refreshDevices() {
+    const active = stream;
+    if (!active) return hideDevices();
+    const listed = await currentDevices();
+    if (active !== stream) return;
+    for (const [kind, select, row, track] of [
+        ["videoinput", cameraDevice, $("camera-choice"), active.getVideoTracks()[0]],
+        ["audioinput", micDevice, $("mic-choice"), active.getAudioTracks()[0]]
+    ]) {
+        const devices = physicalDevices(listed, kind);
+        row.hidden = !track || devices.length < 2;
+        select.replaceChildren(new Option("Default", ""), ...devices.map((d, i) =>
+            new Option(d.label || `${kind === "videoinput" ? "Camera" : "Microphone"} ${i + 1}`, d.deviceId)));
+        const settings = track?.getSettings?.() || {};
+        // A default alias can identify its physical input by group instead.
+        select.value = devices.find(d => d.deviceId === settings.deviceId)?.deviceId
+            || devices.find(d => settings.groupId && d.groupId === settings.groupId)?.deviceId || "";
+    }
+    devicesButton.hidden = $("camera-choice").hidden && $("mic-choice").hidden;
+    if (devicesButton.hidden && devicesDialog.open) devicesDialog.close();
+    syncDeviceControls();
+}
+
+function mediaConstraints(video, prefs, silent = false) {
+    const picture = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+    return {
+        video: video && { ...picture, ...(prefs.video ? { deviceId: { exact: prefs.video } } : { facingMode: "user" }) },
+        audio: !silent && (prefs.audio ? { deviceId: { exact: prefs.audio } } : true)
+    };
+}
+
+const missingDevice = error => ["NotFoundError", "OverconstrainedError"].includes(error.name);
+
+// Try the remembered device exactly, but fall back if it is gone. Keep the
+// other input's choice when enumeration can tell which device disappeared.
+async function openPreferred(video, preferences) {
+    const prefs = { ...preferences };
+    let error;
+    const requested = () => (video && prefs.video) || prefs.audio;
+    const attempt = async (silent = false) => {
+        try {
+            await turnOn(mediaConstraints(video, prefs, silent));
+            saveDevicePrefs(prefs);
+            return true;
+        } catch (failure) {
+            if (!missingDevice(failure)) throw failure;
+            error = failure;
+            return false;
+        }
+    };
+    if (await attempt()) return false;
+    if (requested()) {
+        const listed = await currentDevices();
+        let removed = false;
+        for (const [key, kind] of [["video", "videoinput"], ["audio", "audioinput"]]) {
+            if (key === "video" && !video) continue;
+            if (prefs[key] && !physicalDevices(listed, kind).some(d => d.deviceId === prefs[key])) {
+                prefs[key] = "";
+                removed = true;
+            }
+        }
+        if (removed && await attempt()) return false;
+        // The list can change again before acquisition, or a remembered id
+        // can be inaccessible even if enumeration still reports it.
+        if (requested()) {
+            if (video) prefs.video = "";
+            prefs.audio = "";
+            if (await attempt()) return false;
+        }
+    }
+    // If the microphone is absent, keep the silent-video fallback and try
+    // the remembered camera on its own before giving up on that camera.
+    if (video) {
+        prefs.audio = "";
+        prefs.video = preferences.video;
+        if (await attempt(true)) return true;
+        if (prefs.video) {
+            prefs.video = "";
+            if (await attempt(true)) return true;
+        }
+    }
+    throw error;
+}
+
+async function changeDevice(key, select) {
+    if (!stream || opening || waiting || recorder) return;
+    const prefs = { ...devicePrefs, [key]: select.value };
+    await (filming() ? cameraOn(prefs) : micOn(prefs));
+}
+
 
 // Formats worth offering, best first. The list shows only those this browser can record.
 const FORMATS = {
@@ -35,57 +165,58 @@ function listFormats(kind) {
 }
 
 async function turnOn(constraints) {
-    cameraButton.disabled = micButton.disabled = true; // no second request while the browser is asking
-    try {
-        turnOff();
-        stream = await navigator.mediaDevices.getUserMedia(constraints);
-    } finally {
-        cameraButton.disabled = micButton.disabled = false;
-    }
+    turnOff(true);
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
     // unplugged, permission withdrawn or taken by a phone call: save and switch off
-    stream.getTracks().forEach(track => track.onended = turnOff);
+    stream.getTracks().forEach(track => track.onended = () => turnOff());
     listFormats(constraints.video ? "video" : "audio");
     recordButton.hidden = false;
 }
 
-async function cameraOn() {
-    const video = { facingMode: "user", width: { ideal: 1920 }, height: { ideal: 1080 } };
-    let silent = false;
+function setOpening(value) {
+    opening = value;
+    cameraButton.disabled = micButton.disabled = recordButton.disabled = value;
+    syncDeviceControls();
+}
+
+async function cameraOn(prefs = devicePrefs) {
+    if (opening) return;
+    setOpening(true);
     try {
-        try {
-            await turnOn({ video, audio: true });
-        } catch (error) {
-            if (error.name !== "NotFoundError") throw error;
-            await turnOn({ video, audio: false });
-            silent = true;
-        }
+        const silent = await openPreferred(true, prefs);
         preview.srcObject = stream;
         // the framing guide must sit on the camera picture, whatever its shape
         preview.onresize = () => $("frame").style.setProperty("--video", preview.videoWidth / preview.videoHeight || 16 / 9);
         document.body.classList.add("filming");
         setButton(cameraButton, "camera-off", "Camera off");
         cameraButton.classList.add("on");
+        await refreshDevices();
         if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
+        turnOff();
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"
             : `Could not start the camera: ${error.message}`);
-    }
+    } finally { setOpening(false); }
 }
 
-async function micOn() {
+async function micOn(prefs = devicePrefs) {
+    if (opening) return;
+    setOpening(true);
     try {
-        await turnOn({ audio: true });
+        await openPreferred(false, prefs);
         setButton(micButton, "mic-off", "Microphone off");
         micButton.classList.add("on");
+        await refreshDevices();
     } catch (error) {
+        turnOff();
         toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
             : error.name === "NotFoundError" ? "No microphone found"
             : `Could not start the microphone: ${error.message}`);
-    }
+    } finally { setOpening(false); }
 }
 
-function turnOff() {
+function turnOff(keepDeviceDialog = false) {
     stopRecording(); // the recording so far is saved, not thrown away
     stream?.getTracks().forEach(track => track.stop());
     stream = preview.srcObject = null;
@@ -95,6 +226,7 @@ function turnOff() {
     cameraButton.classList.remove("on");
     micButton.classList.remove("on");
     recordButton.hidden = true;
+    hideDevices(keepDeviceDialog);
 }
 
 const filming = () => !!stream?.getVideoTracks().length;
@@ -112,10 +244,12 @@ function beginRecording() {
         recorder.start(1000);
     } catch (error) {
         recorder = null;
+        syncDeviceControls();
         setButton(recordButton, "record", "Record");
         return toast(`Could not record: ${error.message}`);
     }
     formatSelect.disabled = true;
+    syncDeviceControls();
     setButton(recordButton, "stop", "Stop");
     const show = () => $("recording").textContent = `● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     show();
@@ -127,6 +261,7 @@ function beginRecording() {
 
 function stopRecording() {
     waiting = false;
+    syncDeviceControls();
     setButton(recordButton, "record", "Record");
     if (recorder && recorder.state !== "inactive") recorder.stop();
 }
@@ -142,6 +277,7 @@ function save(recording) {
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
     screenLock = recorder = null;
+    syncDeviceControls();
     setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
     if (!recording.size) return toast("Nothing was recorded");
@@ -158,11 +294,13 @@ function save(recording) {
 
 // Record: countdown from the top, then record and scroll together.
 function record() {
+    if (opening) return;
     if (recorder) { pause(); stopRecording(); return; }
     if (waiting) { pause(); return; }
     if (!ready) return toast("Add your script first");
     if (playing) return beginRecording();
     waiting = true;
+    syncDeviceControls();
     setButton(recordButton, "cancel", "Cancel");
     if (!countTimer) start();
 }
@@ -171,6 +309,7 @@ addEventListener("scrollstart", () => { if (waiting) beginRecording(); });
 addEventListener("scrollstop", () => {
     if (!waiting) return; // pausing the text does not stop the recording
     waiting = false;
+    syncDeviceControls();
     setButton(recordButton, "record", "Record");
 });
 addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
@@ -178,4 +317,9 @@ addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
 cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
 recordButton.addEventListener("click", record);
+devicesButton.addEventListener("click", () => {
+    if (!devicesButton.disabled && !devicesButton.hidden) devicesDialog.showModal();
+});
+cameraDevice.addEventListener("change", () => changeDevice("video", cameraDevice));
+micDevice.addEventListener("change", () => changeDevice("audio", micDevice));
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

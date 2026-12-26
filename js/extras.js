@@ -31,5 +31,5 @@ installButton.addEventListener("click", () => {
 // a file opened by double-click cannot be installed, and asking would only log errors
 if (/^https?:$/.test(location.protocol)) {
     document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "manifest.webmanifest" }));
-    navigator.serviceWorker?.register("sw.js").catch(() => {}); // the page works without it
+    navigator.serviceWorker?.register("sw.js", { updateViaCache: "none" }).catch(() => {}); // the page works without it
 }

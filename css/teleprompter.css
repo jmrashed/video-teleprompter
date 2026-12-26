@@ -72,6 +72,18 @@ body {
     font-variant-numeric: tabular-nums;
 }
 #save-video { color: var(--cue); padding: 8px 4px; }
+#format {
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--key);
+    color: var(--text);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+}
+#format:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 
 /* Project links: out of the way while reading or recording */
 .github { position: fixed; top: 14px; right: 14px; z-index: 1; display: flex; gap: 8px; }
@@ -294,7 +306,7 @@ dd { margin: 0; }
 @media (max-height: 500px) {
     .dock { bottom: 4px; padding: 6px 8px; gap: 6px 10px; border-radius: 16px; }
     .group { gap: 4px; }
-    button { min-width: 40px; height: 40px; padding: 0 8px; font-size: 14px; }
+    button, #format { min-width: 40px; height: 40px; padding: 0 8px; font-size: 14px; }
     #play-button { width: 84px; height: 40px; font-size: 15px; }
     output { min-width: 2em; font-size: 14px; }
     #time-left, #wpm { font-size: 13px; }

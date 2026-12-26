@@ -28,6 +28,7 @@ addEventListener("load", () => setTimeout(async () => {
         ok("guide cycles back to off", $("frame").hidden && frameShape === "off");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
+        ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));
         const wpm0 = parseInt($("wpm").textContent, 10);
         ok("shows WPM for loaded script", wpm0 > 0 && $("wpm").textContent.endsWith(" WPM"));
         const top = position;

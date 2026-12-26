@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The font ships with the page, so it paints at once and makes no request to Google (#7)
 - Fix the Record button, which did nothing since voice-only recording was added
 - Microphone button records your voice only, and a format list next to Record offers the file formats the browser can save: MP4 or WebM for video, M4A, WebM or OGG for audio
 - The line at the reading arrows is highlighted and the rest of the script is dimmed, less so with the high contrast setting

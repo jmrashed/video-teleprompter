@@ -1,3 +1,17 @@
+/* Hosted here so the page needs no outside request and paints at once. Licence: fonts/OFL.txt */
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    font-weight: 400;
+    font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-400.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Atkinson Hyperlegible";
+    font-weight: 700;
+    font-display: swap;
+    src: url("fonts/atkinson-hyperlegible-700.woff2") format("woff2");
+}
+
 :root {
     --black: #000;
     --text: #f5f3ee;

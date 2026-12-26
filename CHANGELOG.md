@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Your local time and date in the top left corner
+- Top bar buttons to open the page on a phone, watch the demo, send feedback and install it as an app; Fork moved to the keyboard shortcuts window
 - The font ships with the page, so it paints at once and makes no request to Google (#7)
 - Welcome screen with a sample script, framing guides for 9:16, 1:1 and 16:9, a 15, 30 or 60 second length check, and a labelled Share button
 - Icon toolbar with tooltips and keyboard shortcuts, and icon buttons for Share, Star and Fork

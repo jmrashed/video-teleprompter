@@ -61,7 +61,8 @@ async function cameraOn() {
         }
         preview.srcObject = stream;
         document.body.classList.add("filming");
-        cameraButton.textContent = "Camera off";
+        setButton(cameraButton, "camera-off", "Camera off");
+        cameraButton.classList.add("on");
         if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
         toast(error.name === "NotAllowedError"
@@ -73,7 +74,8 @@ async function cameraOn() {
 async function micOn() {
     try {
         await turnOn({ audio: true });
-        micButton.textContent = "Microphone off";
+        setButton(micButton, "mic-off", "Microphone off");
+        micButton.classList.add("on");
     } catch (error) {
         toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
             : error.name === "NotFoundError" ? "No microphone found"
@@ -86,8 +88,10 @@ function turnOff() {
     stream?.getTracks().forEach(track => track.stop());
     stream = preview.srcObject = null;
     document.body.classList.remove("filming");
-    cameraButton.textContent = "Camera";
-    micButton.textContent = "Microphone";
+    setButton(cameraButton, "camera", "Camera");
+    setButton(micButton, "mic", "Microphone");
+    cameraButton.classList.remove("on");
+    micButton.classList.remove("on");
     recordButton.hidden = true;
 }
 
@@ -106,11 +110,11 @@ function beginRecording() {
         recorder.start(1000);
     } catch (error) {
         recorder = null;
-        recordButton.textContent = "● Record";
+        setButton(recordButton, "record", "Record");
         return toast(`Could not record: ${error.message}`);
     }
     formatSelect.disabled = true;
-    recordButton.textContent = "■ Stop";
+    setButton(recordButton, "stop", "Stop");
     const show = () => $("recording").textContent = `● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     show();
     recordTimer = setInterval(() => { seconds++; show(); }, 1000);
@@ -121,7 +125,7 @@ function beginRecording() {
 
 function stopRecording() {
     waiting = false;
-    recordButton.textContent = "● Record";
+    setButton(recordButton, "record", "Record");
     if (recorder && recorder.state !== "inactive") recorder.stop();
 }
 
@@ -136,7 +140,7 @@ function save(recording) {
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
     screenLock = recorder = null;
-    recordButton.textContent = "● Record";
+    setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
     if (!recording.size) return toast("Nothing was recorded");
 
@@ -157,7 +161,7 @@ function record() {
     if (!ready) return toast("Add your script first");
     if (playing) return beginRecording();
     waiting = true;
-    recordButton.textContent = "Cancel";
+    setButton(recordButton, "cancel", "Cancel");
     if (!countTimer) start();
 }
 
@@ -165,7 +169,7 @@ addEventListener("scrollstart", () => { if (waiting) beginRecording(); });
 addEventListener("scrollstop", () => {
     if (!waiting) return; // pausing the text does not stop the recording
     waiting = false;
-    recordButton.textContent = "● Record";
+    setButton(recordButton, "record", "Record");
 });
 addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
 

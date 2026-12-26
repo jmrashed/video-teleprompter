@@ -10,6 +10,12 @@ let frame, lastTime, idleTimer, countTimer, toastTimer, wakeLock;
 let undo = null;
 let place = 0;         // how far through the speech, 0 to 1
 
+// swaps the icon and the name of a toolbar button
+function setButton(button, icon, label) {
+    button.querySelector("use").setAttribute("href", "#i-" + icon);
+    button.querySelector(".tip").textContent = label;
+}
+
 const startPos = () => innerHeight * 0.35;
 const endPos = () => startPos() - Math.max(0, speech.offsetHeight - fontSize * 1.6);
 const done = () => (startPos() - position) / (startPos() - endPos() || 1);
@@ -28,7 +34,8 @@ function render() {
     $("progress").style.transform = `scaleX(${place})`;
     // here, so Restart and Back also change "Again" back to "Play"
     if (!playing && !held && !countTimer) {
-        playButton.textContent = ready && position <= endPos() && position < startPos() ? "↺ Again" : "▶ Play";
+        const over = ready && position <= endPos() && position < startPos();
+        setButton(playButton, over ? "restart" : "play", over ? "Again" : "Play");
     }
     const left = Math.max(0, Math.ceil((position - endPos()) / speed.value));
     $("time-left").textContent = ready ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left` : "";
@@ -70,7 +77,7 @@ function start() {
     if (position < startPos()) return run();
 
     let left = 3;
-    playButton.textContent = "Cancel";
+    setButton(playButton, "cancel", "Cancel");
     $("countdown").textContent = left;
     countTimer = setInterval(() => {
         if (--left) $("countdown").textContent = left;
@@ -88,7 +95,7 @@ function run() {
     stopCount();
     playing = true;
     held = false;
-    playButton.textContent = "⏸ Pause";
+    setButton(playButton, "pause", "Pause");
     lastTime = performance.now();
     frame = requestAnimationFrame(animate);
     // stop the screen from going dark while recording
@@ -222,7 +229,7 @@ playButton.addEventListener("pointerenter", e => {
     if (e.pointerType !== "mouse" || !playing) return;
     pause();
     held = true;
-    playButton.textContent = "⏸ Paused";
+    setButton(playButton, "pause", "Paused");
 });
 playButton.addEventListener("pointerleave", () => { if (held) run(); });
 playButton.addEventListener("click", toggle);

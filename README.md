@@ -67,13 +67,13 @@ Or skip the download and use the [live page](https://jmrashed.github.io/video-te
 
 ## Record a video
 
-Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to save the video
-to your downloads. The video has your camera and voice only, not the script. It is never uploaded.
+Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to watch the take,
+then save it to your downloads or delete it and record again. The video has your camera and voice only, not the script. It is never uploaded.
 Keep takes short on phones: the video is held in memory until you stop.
 
 ## Record your voice only
 
-Press **Microphone** instead of **Camera**, then **Record**. The script scrolls as usual and **Stop** saves
+Press **Microphone** instead of **Camera**, then **Record**. The script scrolls as usual and **Stop** lets you review and save
 an audio file. When the browser can record more than one format, a list next to **Record** lets you pick
 MP4 or WebM for video, and M4A, WebM or OGG for audio. Browsers cannot record MP3 directly; M4A plays
 in the same places.

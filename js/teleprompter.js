@@ -9,6 +9,7 @@ let ready = false;     // a script is loaded
 let frame, lastTime, idleTimer, countTimer, toastTimer, wakeLock;
 let undo = null;
 let place = 0;         // how far through the speech, 0 to 1
+let wordCount = 0;
 
 const target = $("target");
 const FRAMES = ["off", "9:16", "1:1", "16:9"];
@@ -33,9 +34,8 @@ const done = () => (startPos() - position) / (startPos() - endPos() || 1);
 function wordsPerMinute() {
     if (!ready) return null;
     const distance = startPos() - endPos();
-    const words = speech.textContent.trim().split(/\s+/).filter(Boolean).length;
-    if (distance <= 0 || !words) return null;
-    return Math.round(words * speed.value * 60 / distance);
+    if (distance <= 0 || !wordCount) return null;
+    return Math.round(wordCount * speed.value * 60 / distance);
 }
 
 function render() {
@@ -348,6 +348,7 @@ function applyConfig(json) {
     }
     ready = true;
     speech.textContent = lines.join("\n\n");
+    wordCount = speech.textContent.split(/\s+/).filter(Boolean).length; // once, not on every frame
     if (Number.isFinite(config.speed)) speed.value = config.speed;
     if (Number.isFinite(config.fontSize) && innerWidth > 700) setFont(config.fontSize);
     restart();

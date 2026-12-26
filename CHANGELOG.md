@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Reading speed shown in words per minute, next to the time left (#5)
+- The camera starts without a microphone and records a silent video, with a message saying so (#33)
+- Markdown cleanup also removes code fences, HTML comments, task boxes and heading underlines (#34)
+- Changing speed from the keyboard while the text scrolls shows the new speed for a moment (#35)
+- `+` and `-` keys make the text bigger and smaller (#36)
+- Tests for restoring speed and text size, and for the settings a JSON script can set (#39)
 - Adjustable text column width slider in the dock (hidden on small screens), saved across reloads (#38)
 - Recording filenames now use the local date and time instead of UTC (#32)
 - Share button: the system share sheet on phones, or a panel with the main networks and a copy-link button

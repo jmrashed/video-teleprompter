@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Install the hosted app on supported phones and computers; the teleprompter and its fonts open offline after one successful visit (#8)
+
 - Your local time and date in the top left corner
 - Top bar buttons to open the page on a phone, watch the demo, send feedback and install it as an app; Fork moved to the keyboard shortcuts window
 - The font ships with the page, so it paints at once and makes no request to Google (#7)

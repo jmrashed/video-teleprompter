@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The font ships with the page, so it paints at once and makes no request to Google (#7)
 - Welcome screen with a sample script, framing guides for 9:16, 1:1 and 16:9, a 15, 30 or 60 second length check, and a labelled Share button
 - Icon toolbar with tooltips and keyboard shortcuts, and icon buttons for Share, Star and Fork
 - Fix the Record button, which did nothing since voice-only recording was added

@@ -120,8 +120,8 @@ Note that `data/script.json` is then public.
 ## Privacy
 
 Your script and your videos stay on your device; the page does not upload them. The camera and
-microphone are used only after you press **Camera** and allow them. The only outside request is for
-the font from Google Fonts. Without internet, the page uses Verdana. **Share** sends nothing by itself: a site
+microphone are used only after you press **Camera** and allow them. The page makes no outside
+requests at all; the font ships with it. **Share** sends nothing by itself: a site
 opens only when you pick it, and it receives only the link to this page, never your script.
 
 ## Browser support

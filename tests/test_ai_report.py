@@ -24,6 +24,7 @@ def body(tick=None, model=""):
 def pr(number=1, text="", labels=(), author="someone", bot=False, commits=(("Fix it", "Someone"),), lines=10):
     return {
         "number": number, "title": f"PR {number}", "body": text, "additions": lines, "deletions": 0,
+        "headRefName": f"branch-{number}", "mergedAt": "2026-12-26T00:00:00Z",
         "author": {"__typename": "Bot" if bot else "User", "login": author},
         "labels": {"nodes": [{"name": name} for name in labels]},
         "commits": {"nodes": [{"commit": {"oid": f"{number}-{i}", "message": message, "author": {"name": name}}}
@@ -91,6 +92,13 @@ class Report(unittest.TestCase):
         self.assertIn("| None (human only) | 1 | 50% | 30 | 75% |", text)
         self.assertIn("| Agent | 1 | 50% | 10 | 25% |", text)
         self.assertIn("| Codex | 1 | 10 |", text)
+
+    def test_agent_rows_group_by_family_and_rows_show_branch(self):
+        text = report("o/r", [pr(1, body("agent", "Claude Code (Claude Opus 5.5)"), lines=5),
+                              pr(2, body("agent", "claude code (claude-fable-5-1)"), lines=7)])
+        self.assertIn("| Claude Code | 2 | 12 |", text)
+        self.assertNotIn("| Claude Code (Claude Opus 5.5) | 1 |", text)
+        self.assertIn("| #2 PR 2 | `branch-2` | someone | 2026-12-26 | Agent | claude code (claude-fable-5-1) | 7 |", text)
 
     def test_empty_repository(self):
         self.assertIn("0 merged pull requests", report("o/r", []))

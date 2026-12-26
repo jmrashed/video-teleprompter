@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Adjustable text column width slider in the dock (hidden on small screens), saved across reloads (#38)
+- Recording filenames now use the local date and time instead of UTC (#32)
 - Share button: the system share sheet on phones, or a panel with the main networks and a copy-link button
 - Social preview image for links to the page (`docs/social-preview.png`, made from `docs/social-preview.html`)
 - Remember the mirror setting after reload (#4)

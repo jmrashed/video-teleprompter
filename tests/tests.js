@@ -7,6 +7,8 @@ addEventListener("load", () => setTimeout(async () => {
     const long = Array(30).fill("A line of the speech that is long enough to wrap on screen.").join("\n\n");
 
     try {
+        ok("recording timestamp uses local time after midnight",
+            recordingTimestamp(new Date(2026, 0, 2, 0, 5, 9)) === "2026-01-02T00-05-09");
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         const top = position;
@@ -14,10 +16,19 @@ addEventListener("load", () => setTimeout(async () => {
         click("back"); ok("back", position === top);
         click("faster"); ok("faster", speed.value === "25");
         click("bigger"); ok("bigger text", fontSize === 52 || fontSize === 34);
+        const beforeKeyFont = fontSize;
+        key("Equal"); ok("+ makes text bigger", fontSize === beforeKeyFont + 4);
+        key("Minus"); ok("- makes text smaller", fontSize === beforeKeyFont);
+        key("NumpadAdd"); ok("numpad + makes text bigger", fontSize === beforeKeyFont + 4);
+        key("NumpadSubtract"); ok("numpad - makes text smaller", fontSize === beforeKeyFont);
 
         playButton.click(); ok("countdown", $("countdown").textContent === "3");
         key("Space", true); ok("held Space is ignored", !!countTimer);
         await sleep(3500); ok("plays after countdown", playing);
+        await sleep(2600);
+        key("PageDown"); ok("PageDown keeps controls hidden while playing", document.body.classList.contains("idle"));
+        key("ArrowUp"); ok("ArrowUp shows controls while playing", !document.body.classList.contains("idle"));
+        await sleep(2600); ok("controls hide again after speed change", document.body.classList.contains("idle"));
         pause();
 
         moveBy(-1e7); restart(); ok("restart shows Play", playButton.textContent.includes("Play"));
@@ -28,6 +39,10 @@ addEventListener("load", () => setTimeout(async () => {
         useText("New words");
         $("undo-button").click(); ok("undo restores script", speech.textContent === long);
         ok("markdown cleaned", stripMarkdown("# Hi **there**") === "Hi there");
+        ok("code fences cleaned", stripMarkdown("```bash\necho hi\n```").trim() === "echo hi");
+        ok("HTML comments cleaned", stripMarkdown("Hello <!-- note to self -->world") === "Hello world");
+        ok("task boxes cleaned", stripMarkdown("- [ ] task\n- [x] done") === "task\ndone");
+        ok("heading underlines cleaned", stripMarkdown("Title\n=====").trim() === "Title");
 
         const savedMirror = () => JSON.parse(localStorage.getItem("teleprompter-prefs") || "{}").mirror;
         key("KeyM");
@@ -112,6 +127,74 @@ addEventListener("load", () => setTimeout(async () => {
         ok("refused permission keeps the permission message",
             !camera && $("toast-text").textContent.includes("Allow the camera and microphone"));
         stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
+        speed.value = "20";
+        setFont(48);
+        loadPrefs();
+        ok("speed and text size restore on load", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: "fast", fontSize: "big" }));
+        loadPrefs();
+        ok("bad string prefs are ignored", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: null, fontSize: null }));
+        loadPrefs();
+        ok("null prefs are ignored", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", "{broken");
+        loadPrefs();
+        ok("broken JSON prefs are ignored without a crash", speed.value === "45" && fontSize === 64);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ fontSize: 5 }));
+        loadPrefs();
+        ok("text size clamps to minimum 20", fontSize === 20);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ fontSize: 200 }));
+        loadPrefs();
+        ok("text size clamps to maximum 100", fontSize === 100);
+
+        const realInnerWidth = innerWidth;
+        stub(window, "innerWidth", 1000);
+        applyConfig(JSON.stringify({ script: "Wide screen", speed: 55, fontSize: 72 }));
+        ok("JSON script applies speed and fontSize on wide screens", speed.value === "55" && fontSize === 72);
+
+        stub(window, "innerWidth", 700);
+        setFont(40);
+        applyConfig(JSON.stringify({ script: "Small screen", speed: 60, fontSize: 80 }));
+        ok("JSON script uses speed and ignores fontSize on screens 700px or less", speed.value === "60" && fontSize === 40);
+        stub(window, "innerWidth", realInnerWidth);
+
+        useText(long);
+        moveBy(-(startPos() - endPos()) / 2);
+        widthInput.value = "32";
+        widthInput.dispatchEvent(new Event("input"));
+        const savedWidth = () => JSON.parse(localStorage.getItem("teleprompter-prefs") || "{}").columnWidth;
+        ok("width slider updates columnWidth, max-width and saves",
+            columnWidth === 32 && speech.style.maxWidth === "32em" && savedWidth() === 32);
+        ok("changing width keeps place", Math.abs(done() - 0.5) < 0.01);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 30 }));
+        setWidth(22);
+        loadPrefs();
+        ok("column width restores on load", columnWidth === 30 && speech.style.maxWidth === "30em");
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: "wide" }));
+        loadPrefs();
+        ok("bad string column width is ignored", columnWidth === 30);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: null }));
+        loadPrefs();
+        ok("null column width is ignored", columnWidth === 30);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 4 }));
+        loadPrefs();
+        ok("column width clamps to minimum 10", columnWidth === 10);
+
+        localStorage.setItem("teleprompter-prefs", JSON.stringify({ columnWidth: 80 }));
+        loadPrefs();
+        ok("column width clamps to maximum 40", columnWidth === 40);
+        setWidth(22);
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

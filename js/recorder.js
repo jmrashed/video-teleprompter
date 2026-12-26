@@ -72,6 +72,12 @@ function stopRecording() {
     if (recorder && recorder.state !== "inactive") recorder.stop();
 }
 
+function recordingTimestamp(date) {
+    const pad = n => String(n).padStart(2, "0");
+    const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    return `${day}T${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
+}
+
 function save(video) {
     clearInterval(recordTimer);
     $("recording").textContent = "";
@@ -82,7 +88,7 @@ function save(video) {
 
     URL.revokeObjectURL(saveLink.href);
     saveLink.href = URL.createObjectURL(video);
-    saveLink.download = `teleprompter-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.${video.type.includes("mp4") ? "mp4" : "webm"}`;
+    saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${video.type.includes("mp4") ? "mp4" : "webm"}`;
     saveLink.hidden = false; // stays, in case the automatic download is blocked
     saveLink.click();
     toast("Video saved to your downloads");

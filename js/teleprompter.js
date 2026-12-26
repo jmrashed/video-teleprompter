@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
-const speech = $("speech"), playButton = $("play-button"), speed = $("speed");
+const speech = $("speech"), playButton = $("play-button"), speed = $("speed"), widthInput = $("width");
 let fontSize = innerWidth <= 700 ? 30 : 48;
+let columnWidth = 22;
 let position = 0;      // top of the text, in pixels from the top of the screen
 let playing = false;
 let held = false;      // paused only because the mouse is over Pause
@@ -25,6 +26,8 @@ function render() {
     $("time-left").textContent = ready ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left` : "";
     $("speed-value").value = speed.value;
     $("font-value").value = fontSize;
+    widthInput.value = columnWidth;
+    $("width-value").value = columnWidth;
 
     // grey out what cannot be used right now
     const off = {
@@ -129,6 +132,7 @@ function changeSpeed(direction) {
     direction > 0 ? speed.stepUp() : speed.stepDown();
     render();
     savePrefs();
+    wake();
 }
 
 // keeps your place in the speech when the text size or window changes
@@ -142,6 +146,14 @@ function setFont(size) {
     const at = place;
     fontSize = Math.max(20, Math.min(100, size));
     applyFont();
+    position = startPos() - at * (startPos() - endPos());
+    render();
+}
+
+function setWidth(width) {
+    const at = place;
+    columnWidth = Math.max(10, Math.min(40, width));
+    speech.style.maxWidth = columnWidth + "em";
     position = startPos() - at * (startPos() - endPos());
     render();
 }
@@ -162,6 +174,7 @@ function savePrefs() {
         localStorage.setItem("teleprompter-prefs", JSON.stringify({
             speed: +speed.value,
             fontSize,
+            columnWidth,
             mirror: document.body.classList.contains("mirror")
         }));
     } catch {} // storage blocked: settings just last until the page closes
@@ -172,6 +185,7 @@ function loadPrefs() {
         const prefs = JSON.parse(localStorage.getItem("teleprompter-prefs")) || {};
         if (Number.isFinite(prefs.speed)) speed.value = prefs.speed;
         if (Number.isFinite(prefs.fontSize)) setFont(prefs.fontSize);
+        if (Number.isFinite(prefs.columnWidth)) setWidth(prefs.columnWidth);
         if (typeof prefs.mirror === "boolean") {
             document.body.classList.toggle("mirror", prefs.mirror);
         }
@@ -204,6 +218,7 @@ playButton.addEventListener("pointerleave", () => { if (held) run(); });
 playButton.addEventListener("click", toggle);
 
 speed.addEventListener("input", () => { render(); savePrefs(); });
+widthInput.addEventListener("input", () => { setWidth(+widthInput.value); savePrefs(); });
 addEventListener("resize", () => setFont(fontSize));
 addEventListener("pointermove", wake);
 addEventListener("pointerdown", wake);
@@ -248,6 +263,10 @@ addEventListener("keydown", e => {
         Space: toggle,
         ArrowUp: () => changeSpeed(1),
         ArrowDown: () => changeSpeed(-1),
+        Equal: () => changeFont(1),
+        NumpadAdd: () => changeFont(1),
+        Minus: () => changeFont(-1),
+        NumpadSubtract: () => changeFont(-1),
         PageUp: () => moveText(1),
         PageDown: () => moveText(-1),
         KeyR: restart,
@@ -296,8 +315,10 @@ function useText(text) {
 function stripMarkdown(md) {
     return md.replace(/\r\n?/g, "\n")
         .replace(/^\uFEFF?---\n[\s\S]*?\n---\n/, "")            // front matter
-        .replace(/^ *([-*_])( *\1){2,} *$/gm, "")               // divider lines
-        .replace(/^ *(#{1,6} +|> ?|[-*+] +)/gm, "")             // headings, quotes, bullets
+        .replace(/<!--[\s\S]*?-->/g, "")                       // HTML comments
+        .replace(/^ *(`{3,}|~{3,}).*$/gm, "")                  // code fences
+        .replace(/^ *([-*_=])( *\1){2,} *$/gm, "")              // divider lines and heading underlines
+        .replace(/^ *(#{1,6} +|> ?|[-*+] +(\[[ xX]\] +)?)/gm, "") // headings, quotes, bullets, tasks
         .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")              // links, images
         .replace(/(\*\*|__|~~)(.+?)\1/g, "$2")                  // bold, strikethrough
         .replace(/(?<!\w)([*_])(?!\s)([^\n]+?)\1(?!\w)/g, "$2") // italic

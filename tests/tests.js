@@ -26,6 +26,18 @@ addEventListener("load", () => setTimeout(async () => {
         ok("guide keeps its shape", Math.abs(box.width / box.height - 9 / 16) < 0.01);
         key("KeyG"); key("KeyG"); click("frame");
         ok("guide cycles back to off", $("frame").hidden && frameShape === "off");
+        $("phone-button").click(); ok("phone button shows the QR code", $("phone").open && !!$("phone").querySelector("svg.qr"));
+        $("phone").close();
+        $("demo-button").click(); ok("demo button opens the video", $("demo").open && demoVideo.getAttribute("src") === "docs/demo.mp4");
+        $("demo").close();
+        ok("install button waits for the browser to offer it", installButton.hidden);
+        let prompted = false;
+        const offer = Object.assign(new Event("beforeinstallprompt"), { prompt: () => prompted = true });
+        dispatchEvent(offer); ok("install button appears when offered", !installButton.hidden);
+        installButton.click(); ok("install button asks the browser to install", prompted && installButton.hidden);
+        showClock(new Date(2026, 0, 2, 15, 7));
+        ok("clock shows the local time and date", /(3|15):07/.test($("clock-time").textContent) && /2/.test($("clock-date").textContent));
+        showClock();
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));

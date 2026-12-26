@@ -46,7 +46,8 @@ It runs in your browser. No install, no account, no build step.
 
 - Smooth scrolling with a reading marker near the top, close to your camera
 - 3, 2, 1 countdown, and the time left
-- Record yourself while reading, with your camera behind the script, and save the video
+- Record yourself while reading, with your camera behind the script, or record your voice only
+- Save recordings as MP4, WebM, M4A or OGG, whichever the browser offers
 - Paste a script, or open a `.txt`, `.md` or `.json` file (or drop it on the page)
 - Adjustable speed and text size, remembered next time
 - Drag, mouse wheel or keys to move through the text
@@ -67,6 +68,13 @@ Or skip the download and use the [live page](https://jmrashed.github.io/video-te
 Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to save the video
 to your downloads. The video has your camera and voice only, not the script. It is never uploaded.
 Keep takes short on phones: the video is held in memory until you stop.
+
+## Record your voice only
+
+Press **Microphone** instead of **Camera**, then **Record**. The script scrolls as usual and **Stop** saves
+an audio file. When the browser can record more than one format, a list next to **Record** lets you pick
+MP4 or WebM for video, and M4A, WebM or OGG for audio. Browsers cannot record MP3 directly; M4A plays
+in the same places.
 
 ## Recording and live streaming tips
 
@@ -116,8 +124,8 @@ opens only when you pick it, and it receives only the link to this page, never y
 
 ## Browser support
 
-Tested in Microsoft Edge, with a simulated camera for recording. Recordings are saved as MP4 or WebM,
-depending on the browser. Reports from other browsers and phones are welcome.
+Tested in Microsoft Edge, with a simulated camera for recording. Videos are saved as MP4 or WebM and
+voice recordings as M4A, WebM or OGG, depending on the browser. Reports from other browsers and phones are welcome.
 
 ## Project layout
 

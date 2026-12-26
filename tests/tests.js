@@ -69,19 +69,48 @@ addEventListener("load", () => setTimeout(async () => {
         click("mirror");
         ok("mirror button toggles off", !document.body.classList.contains("mirror"));
 
+        ok("extension follows the recording type",
+            extensionFor("video/mp4;codecs=avc1,mp4a.40.2") === "mp4" && extensionFor("audio/mp4;codecs=mp4a.40.2") === "m4a"
+            && extensionFor("audio/ogg;codecs=opus") === "ogg" && extensionFor("audio/webm;codecs=opus") === "webm" && extensionFor("") === "webm");
+
         HTMLAnchorElement.prototype.click = function () {}; // no real download in tests
-        await cameraOn(); ok("camera starts", !!camera && !recordButton.hidden);
+        const supported = () => [...formatSelect.options].every(option => MediaRecorder.isTypeSupported(option.value));
+        await cameraOn(); ok("camera starts", !!stream && !recordButton.hidden);
+        ok("format list has only video formats this browser records",
+            formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
+        ok("format list is shown only when there is a choice", formatSelect.hidden === (formatSelect.options.length < 2));
         restart(); record(); ok("record waits for countdown", waiting && !recorder);
         pause(); ok("countdown can be cancelled", !waiting && !recorder);
         record(); await sleep(4500); ok("records after countdown", recorder?.state === "recording");
+        ok("format cannot change while recording", formatSelect.disabled);
         pause(); ok("pausing text keeps recording", recorder?.state === "recording");
-        record(); await sleep(1500); ok("stop gives a video", !recorder && saveLink.href.startsWith("blob:") && /\.(mp4|webm)$/.test(saveLink.download));
-        cameraOff(); ok("camera stops", !camera && recordButton.hidden);
+        record(); await sleep(1500);
+        ok("stop gives a video", !recorder && saveLink.href.startsWith("blob:") && /\.(mp4|webm)$/.test(saveLink.download) && saveLink.textContent === "Save video");
+        ok("format can change again after recording", !formatSelect.disabled);
+        turnOff(); ok("camera stops", !stream && recordButton.hidden);
 
         await cameraOn(); saveLink.removeAttribute("href");
         restart(); record(); await sleep(4500);
-        camera.getTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
-        ok("lost camera saves the video and switches off", !camera && !recorder && saveLink.href.startsWith("blob:"));
+        stream.getTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
+        ok("lost camera saves the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:"));
+
+        await micOn();
+        ok("microphone starts without the camera",
+            !!stream && stream.getVideoTracks().length === 0 && !recordButton.hidden && !document.body.classList.contains("filming") && micButton.textContent === "Microphone off");
+        ok("format list has only audio formats this browser records",
+            formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("audio/")));
+        const lastFormat = formatSelect.options[formatSelect.options.length - 1].value;
+        formatSelect.value = lastFormat;
+        restart(); record(); await sleep(4500); ok("records audio after countdown", recorder?.state === "recording");
+        ok("recorder uses the chosen format", recorder.mimeType.split(";")[0] === lastFormat.split(";")[0]);
+        record(); await sleep(1500);
+        ok("stop gives an audio file in the chosen format",
+            !recorder && saveLink.href.startsWith("blob:") && saveLink.download.endsWith("." + extensionFor(lastFormat)) && saveLink.textContent === "Save audio");
+        await cameraOn();
+        ok("camera switches the microphone off", stream.getVideoTracks().length === 1 && micButton.textContent === "Microphone" && cameraButton.textContent === "Camera off");
+        await micOn();
+        ok("microphone switches the camera off", stream.getVideoTracks().length === 0 && cameraButton.textContent === "Camera" && !document.body.classList.contains("filming"));
+        turnOff(); ok("microphone stops", !stream && recordButton.hidden && micButton.textContent === "Microphone");
 
         let threw = false;
         try { applyConfig("{}"); } catch { threw = true; }
@@ -129,15 +158,23 @@ addEventListener("load", () => setTimeout(async () => {
         });
         await cameraOn();
         ok("camera starts without microphone and warns about no sound",
-            !!camera && !recordButton.hidden && !$("toast").hidden && $("toast-text").textContent.includes("no sound"));
-        cameraOff();
+            !!stream && !recordButton.hidden && !$("toast").hidden && $("toast-text").textContent.includes("no sound"));
+        turnOff();
 
         stub(navigator.mediaDevices, "getUserMedia", async () => {
             throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
         });
         await cameraOn();
         ok("refused permission keeps the permission message",
-            !camera && $("toast-text").textContent.includes("Allow the camera and microphone"));
+            !stream && $("toast-text").textContent.includes("Allow the camera and microphone"));
+        await micOn();
+        ok("refused microphone asks for the microphone only",
+            !stream && $("toast-text").textContent.includes("Allow the microphone"));
+        stub(navigator.mediaDevices, "getUserMedia", async () => {
+            throw Object.assign(new Error("no mic"), { name: "NotFoundError" });
+        });
+        await micOn();
+        ok("no microphone says so", !stream && $("toast-text").textContent.includes("No microphone found"));
         stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
 
         localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));

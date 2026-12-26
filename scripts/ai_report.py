@@ -44,7 +44,7 @@ query($owner: String!, $name: String!, $cursor: String) {
     pullRequests(states: MERGED, first: 50, after: $cursor, orderBy: {field: CREATED_AT, direction: ASC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        number title mergedAt additions deletions body
+        number title mergedAt additions deletions body headRefName
         author { __typename login }
         labels(first: 20) { nodes { name } }
         commits(first: 100) { nodes { commit { oid message author { name } } } }
@@ -172,17 +172,19 @@ def report(repo, prs):
     agents = {}
     for _, level, agent, lines in rows:
         if agent:
-            count, total = agents.get(agent, (0, 0))
-            agents[agent] = (count + 1, total + lines)
+            family = agent_named_in(agent) or agent
+            count, total = agents.get(family, (0, 0))
+            agents[family] = (count + 1, total + lines)
     if agents:
         out += ["", "| Agent | Pull requests | Lines changed |", "|---|---:|---:|"]
         out += [f"| {agent} | {count} | {lines} |" for agent, (count, lines) in sorted(agents.items())]
 
-    out += ["", "| Pull request | Author | Involvement | Agent | Lines |", "|---|---|---|---|---:|"]
+    out += ["", "| Pull request | Branch | Author | Merged | Involvement | Agent and model | Lines |", "|---|---|---|---|---|---|---:|"]
     for pr, level, agent, lines in rows:
         title = pr["title"].replace("|", "\\|")
         author = (pr["author"] or {}).get("login", "ghost")
-        out.append(f"| #{pr['number']} {title} | {author} | {LEVELS[level]} | {agent or ''} | {lines} |")
+        out.append(f"| #{pr['number']} {title} | `{pr.get('headRefName', '')}` | {author} | {(pr.get('mergedAt') or '')[:10]} "
+                   f"| {LEVELS[level]} | {agent or ''} | {lines} |")
     return "\n".join(out)
 
 

@@ -110,6 +110,24 @@ addEventListener("load", () => setTimeout(async () => {
         window.matchMedia = realMatchMedia;
         delete navigator.share;
 
+        const realGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        stub(navigator.mediaDevices, "getUserMedia", async constraints => {
+            if (constraints.audio) throw Object.assign(new Error("no mic"), { name: "NotFoundError" });
+            return realGetUserMedia(constraints);
+        });
+        await cameraOn();
+        ok("camera starts without microphone and warns about no sound",
+            !!camera && !recordButton.hidden && !$("toast").hidden && $("toast-text").textContent.includes("no sound"));
+        cameraOff();
+
+        stub(navigator.mediaDevices, "getUserMedia", async () => {
+            throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+        });
+        await cameraOn();
+        ok("refused permission keeps the permission message",
+            !camera && $("toast-text").textContent.includes("Allow the camera and microphone"));
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+
         localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
         speed.value = "20";
         setFont(48);

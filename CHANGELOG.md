@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Optional subtitles and a draggable logo in recorded videos
 - A microphone level meter, and a player to watch each take before you save or delete it
 - Your local time and date in the top left corner
 - Top bar buttons to open the page on a phone, watch the demo, send feedback and install it as an app; Fork moved to the keyboard shortcuts window

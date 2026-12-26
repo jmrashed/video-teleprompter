@@ -10,6 +10,16 @@ let frame, lastTime, idleTimer, countTimer, toastTimer, wakeLock;
 let undo = null;
 let place = 0;         // how far through the speech, 0 to 1
 
+const target = $("target");
+const FRAMES = ["off", "9:16", "1:1", "16:9"];
+let frameShape = "off";
+const SAMPLE = [
+    "Hi, and welcome. This is a sample script, so you can see how the teleprompter moves.",
+    "Keep your eyes on the line between the two arrows. It sits close to your camera.",
+    "Too fast or too slow? Change the speed with the up and down arrow keys.",
+    "When you are ready, paste your own words and press Record."
+].join("\n\n");
+
 // swaps the icon and the name of a toolbar button
 function setButton(button, icon, label) {
     button.querySelector("use").setAttribute("href", "#i-" + icon);
@@ -45,6 +55,13 @@ function render() {
     $("font-value").value = fontSize;
     widthInput.value = columnWidth;
     $("width-value").value = columnWidth;
+
+    $("welcome").hidden = ready;
+    // an estimate: the time the scroll takes at this speed, against the chosen video length
+    const over = Math.round((startPos() - endPos()) / speed.value) - target.value;
+    $("fit").textContent = !ready || target.value === "0" ? ""
+        : over > 0 ? `${over} s over ${target.value} s`
+        : over < 0 ? `${-over} s under ${target.value} s` : `fits ${target.value} s`;
 
     // grey out what cannot be used right now
     const off = {
@@ -186,12 +203,33 @@ function toggleMirror() {
     savePrefs();
 }
 
+// an on-screen guide for the crop you will make later; it does not change the recording
+function setFrame(shape) {
+    frameShape = shape;
+    const guide = $("frame"), button = document.querySelector('[data-action="frame"]');
+    guide.hidden = shape === "off";
+    if (!guide.hidden) {
+        const [w, h] = shape.split(":");
+        guide.style.setProperty("--ratio", w / h);
+        guide.dataset.label = shape;
+    }
+    button.classList.toggle("on", !guide.hidden);
+    button.querySelector(".tip").textContent = `Framing guide: ${shape}`;
+}
+
+function nextFrame() {
+    setFrame(FRAMES[(FRAMES.indexOf(frameShape) + 1) % FRAMES.length]);
+    savePrefs();
+}
+
 function savePrefs() {
     try {
         localStorage.setItem("teleprompter-prefs", JSON.stringify({
             speed: +speed.value,
             fontSize,
             columnWidth,
+            frameShape,
+            target: target.value,
             mirror: document.body.classList.contains("mirror")
         }));
     } catch {} // storage blocked: settings just last until the page closes
@@ -203,6 +241,8 @@ function loadPrefs() {
         if (Number.isFinite(prefs.speed)) speed.value = prefs.speed;
         if (Number.isFinite(prefs.fontSize)) setFont(prefs.fontSize);
         if (Number.isFinite(prefs.columnWidth)) setWidth(prefs.columnWidth);
+        if (FRAMES.includes(prefs.frameShape)) setFrame(prefs.frameShape);
+        if ([...target.options].some(o => o.value === prefs.target)) target.value = prefs.target;
         if (typeof prefs.mirror === "boolean") {
             document.body.classList.toggle("mirror", prefs.mirror);
         }
@@ -234,6 +274,7 @@ playButton.addEventListener("pointerenter", e => {
 playButton.addEventListener("pointerleave", () => { if (held) run(); });
 playButton.addEventListener("click", toggle);
 
+target.addEventListener("change", () => { render(); savePrefs(); });
 speed.addEventListener("input", () => { render(); savePrefs(); });
 widthInput.addEventListener("input", () => { setWidth(+widthInput.value); savePrefs(); });
 addEventListener("resize", () => setFont(fontSize));
@@ -288,11 +329,12 @@ addEventListener("keydown", e => {
         PageDown: () => moveText(-1),
         KeyR: restart,
         KeyF: fullscreen,
-        KeyM: toggleMirror
+        KeyM: toggleMirror,
+        KeyG: nextFrame
     };
     if (actions[e.code]) {
         e.preventDefault();
-        if (e.repeat && ["Space", "KeyR", "KeyF", "KeyM"].includes(e.code)) return;
+        if (e.repeat && ["Space", "KeyR", "KeyF", "KeyM", "KeyG"].includes(e.code)) return;
         actions[e.code]();
     }
 });
@@ -398,7 +440,7 @@ async function load() {
             if (!response.ok) throw new Error("not found");
             applyConfig(await response.text());
         } catch {
-            speech.textContent = "Add your speech.\n\nClick here to paste it, or drop a file on the page.";
+            speech.textContent = ""; // the welcome panel says what to do
             restart();
         }
     }
@@ -414,6 +456,8 @@ const buttonActions = {
     smaller: () => changeFont(-1),
     bigger: () => changeFont(1),
     paste: openEditor,
+    sample: () => useText(SAMPLE),
+    frame: nextFrame,
     open: () => $("file-input").click(),
     mirror: toggleMirror,
     fullscreen,

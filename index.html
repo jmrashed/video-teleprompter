@@ -51,11 +51,24 @@
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></symbol>
     <symbol id="i-fork" viewBox="0 0 24 24"><path d="M6 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM18 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 21a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 13V9M9 2h6"/></symbol>
 </svg>
 
 <video id="preview" muted autoplay playsinline></video>
+<div id="frame" hidden></div>
 <div id="recording"></div>
 <div id="stage"><div id="speech"></div></div>
+<main id="welcome" hidden>
+    <h1>Add your speech</h1>
+    <p>Free, with no sign-up. Your script and recordings stay on this device.</p>
+    <div class="actions">
+        <button type="button" data-action="paste" class="primary"><svg class="line" aria-hidden="true"><use href="#i-paste"/></svg>Paste script</button>
+        <button type="button" data-action="open"><svg class="line" aria-hidden="true"><use href="#i-open"/></svg>Open file</button>
+        <button type="button" data-action="sample"><svg class="line" aria-hidden="true"><use href="#i-play"/></svg>Try a sample</button>
+    </div>
+    <p>You can also drop a script file on the page.</p>
+</main>
 <div class="cue left"></div>
 <div class="cue right"></div>
 <div id="progress"></div>
@@ -91,10 +104,20 @@
         <input type="range" id="width" min="10" max="40" step="2" value="22">
         <output id="width-value"></output>
     </div>
+    <div class="group well target-control">
+        <label class="name" for="target"><svg class="line" aria-hidden="true"><use href="#i-timer"/></svg><span class="sr">Target length</span></label>
+        <select id="target" title="Check the script against a video length">
+            <option value="0">No target</option>
+            <option value="15">15 s</option>
+            <option value="30">30 s</option>
+            <option value="60">60 s</option>
+        </select>
+    </div>
     <div class="group well">
         <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip">Camera</span></button>
         <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip">Microphone</span></button>
         <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip">Record</span></button>
+        <button type="button" data-action="frame"><svg class="line" aria-hidden="true"><use href="#i-frame"/></svg><span class="tip" data-key="G">Framing guide: off</span></button>
         <select id="format" title="File format of the recording" aria-label="Recording format" hidden></select>
         <a id="save-video" hidden>Save video</a>
     </div>
@@ -109,6 +132,7 @@
     <div class="status">
         <span id="time-left"></span>
         <span id="wpm"></span>
+        <span id="fit"></span>
     </div>
 </div>
 
@@ -154,6 +178,7 @@
             <dt>+ −</dt><dd>Bigger or smaller text</dd>
             <dt>Page Up, Page Down</dt><dd>Go back or forward</dd>
             <dt>R</dt><dd>Start again</dd>
+            <dt>G</dt><dd>Framing guide for 9:16, 1:1 or 16:9. The recording is not cropped.</dd>
             <dt>M</dt><dd>Mirror the text, for teleprompter glass</dd>
             <dt>F</dt><dd>Full screen</dd>
         </dl>

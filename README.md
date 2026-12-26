@@ -51,6 +51,7 @@ It runs in your browser. No install, no account, no build step.
 - Paste a script, or open a `.txt`, `.md` or `.json` file (or drop it on the page)
 - Adjustable speed and text size, remembered next time
 - Drag, mouse wheel or keys to move through the text
+- Framing guides for 9:16, 1:1 and 16:9, and a check against a 15, 30 or 60 second video length
 - Mirror mode for teleprompter glass, and full screen
 - Keeps the screen awake where the browser supports it
 - Share button: the phone's share sheet, or X, LinkedIn, Facebook, Reddit, WhatsApp, Telegram, email and a copy-link button
@@ -90,6 +91,7 @@ in the same places.
 | Up / Down | Faster or slower |
 | Page Up / Page Down | Go back or forward |
 | R | Start again |
+| G | Framing guide |
 | M | Mirror |
 | F | Full screen |
 

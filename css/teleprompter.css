@@ -116,6 +116,8 @@ body {
     width: min(560px, calc(100% - 80px));
     text-align: center;
 }
+#welcome img { display: block; margin: 0 auto; }
+#welcome .brand { margin: 8px 0 18px; color: var(--text); font-weight: 700; }
 #welcome h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); }
 #welcome p { margin: 12px 0; color: var(--muted); line-height: 1.45; }
 #welcome .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; }
@@ -154,11 +156,15 @@ dialog a { color: var(--cue); }
 /* scanning a code only makes sense from another screen */
 @media (pointer: coarse) { .github #phone-button { display: none; } }
 
+/* Logo, then the clock beside it, in line with the top buttons */
+#brand { position: fixed; top: 14px; left: 16px; pointer-events: none; }
+.idle #brand { opacity: .5; }
+
 /* Clock: quiet in the corner. While the text moves only the time stays, dimmed. */
 #clock {
     position: fixed;
     top: 14px;
-    left: 16px;
+    left: 68px;
     display: flex;
     flex-direction: column;
     line-height: 1.25;
@@ -171,7 +177,7 @@ dialog a { color: var(--cue); }
 .idle #clock-date { visibility: hidden; }
 /* narrow screens: the top buttons take the whole first row */
 @media (max-width: 560px) {
-    #clock { top: 62px; }
+    #brand, #clock { top: 62px; }
     #recording { top: 108px; }
 }
 
@@ -184,6 +190,9 @@ dialog a { color: var(--cue); }
 #logo { position: fixed; z-index: 1; cursor: grab; touch-action: none; border-radius: 4px; }
 #logo:hover, #logo:focus-visible { outline: 2px dashed var(--cue); outline-offset: 4px; }
 #logo:active { cursor: grabbing; }
+
+/* short screens: keep the welcome clear of the toolbar */
+@media (max-height: 560px) { #welcome img, #welcome .brand { display: none; } }
 
 /* Reading marker: look here, close to the camera */
 .cue {

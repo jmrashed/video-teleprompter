@@ -1,6 +1,6 @@
 {
-    "name": "Video Teleprompter",
-    "short_name": "Teleprompter",
+    "name": "Jm Teleprompter",
+    "short_name": "Jm Teleprompter",
     "start_url": "./",
     "display": "standalone",
     "background_color": "#000000",

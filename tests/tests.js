@@ -38,6 +38,9 @@ addEventListener("load", () => setTimeout(async () => {
         showClock(new Date(2026, 0, 2, 15, 7));
         ok("clock shows the local time and date", /(3|15):07/.test($("clock-time").textContent) && /2/.test($("clock-date").textContent));
         showClock();
+        ok("page carries the project name and logo", document.title === "Jm Teleprompter" && !!document.querySelector('link[rel="icon"][href="icon.svg"]'));
+        ok("logo stays on screen beside the clock", $("brand").naturalWidth > 0
+            && $("brand").getBoundingClientRect().right <= $("clock").getBoundingClientRect().left);
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));

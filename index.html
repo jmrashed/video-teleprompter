@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Video Teleprompter</title>
+<title>Jm Teleprompter</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <meta name="description" content="A free browser-based teleprompter for recording videos or going live while reading a script. No sign-up, no install, and everything stays on your device.">
-<meta property="og:title" content="Video Teleprompter">
+<meta property="og:title" content="Jm Teleprompter">
 <meta property="og:description" content="A free browser-based teleprompter for recording videos or going live while reading a script. No sign-up, no install, and everything stays on your device.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jmrashed.github.io/video-teleprompter/">
 <meta property="og:image" content="https://jmrashed.github.io/video-teleprompter/docs/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Video Teleprompter: read your script and look at the camera. Free, in your browser, no sign-up.">
+<meta property="og:image:alt" content="Jm Teleprompter: read your script and look at the camera. Free, in your browser, no sign-up.">
 <meta name="twitter:card" content="summary_large_image">
 <link href="css/teleprompter.css" rel="stylesheet">
 <script src="js/teleprompter.js" defer></script>
@@ -64,11 +65,14 @@
 
 <video id="preview" muted autoplay playsinline></video>
 <div id="frame" hidden></div>
+<img id="brand" src="icon.svg" alt="Jm Teleprompter" width="40" height="40">
 <time id="clock"><span id="clock-time"></span><span id="clock-date"></span></time>
 <div id="recording"></div>
 <div id="stage"><div id="speech"></div></div>
 <img id="logo" alt="Your logo. Drag it, or move it with the arrow keys" tabindex="0" draggable="false" hidden>
 <main id="welcome" hidden>
+    <img src="icon.svg" alt="" width="76" height="76">
+    <p class="brand">Jm Teleprompter</p>
     <h1>Add your speech</h1>
     <p>Free, with no sign-up. Your script and recordings stay on this device.</p>
     <div class="actions">
@@ -164,7 +168,7 @@
 
 <dialog id="share" aria-labelledby="share-title">
     <form method="dialog">
-        <h2 id="share-title">Share Video Teleprompter</h2>
+        <h2 id="share-title">Share Jm Teleprompter</h2>
         <p>Free, no sign-up, and scripts never leave the device. Help someone else read to the camera.</p>
         <div class="share-targets">
             <a data-network="x" target="_blank" rel="noopener"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></span>X</a>

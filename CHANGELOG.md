@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The app is now called Jm Teleprompter, with a new logo
 - Optional subtitles and a draggable logo in recorded videos
 - A microphone level meter, and a player to watch each take before you save or delete it
 - Your local time and date in the top left corner

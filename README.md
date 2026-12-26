@@ -2,12 +2,19 @@
 
 <p align="center">
 
-[![Version](https://img.shields.io/github/v/release/jmrashed/video-teleprompter?label=version)](https://github.com/jmrashed/video-teleprompter/releases/latest)
+[![Live app](https://img.shields.io/website?url=https%3A%2F%2Fjmrashed.github.io%2Fvideo-teleprompter%2F&label=live%20app&up_message=online&down_message=offline)](https://jmrashed.github.io/video-teleprompter/)
 [![Tests](https://github.com/jmrashed/video-teleprompter/actions/workflows/test.yml/badge.svg)](https://github.com/jmrashed/video-teleprompter/actions/workflows/test.yml)
-[![Downloads](https://img.shields.io/github/downloads/jmrashed/video-teleprompter/total)](https://github.com/jmrashed/video-teleprompter/releases)
-[![Contributors](https://img.shields.io/github/contributors/jmrashed/video-teleprompter)](https://github.com/jmrashed/video-teleprompter/graphs/contributors)
+[![Version](https://img.shields.io/github/v/release/jmrashed/video-teleprompter?label=version)](https://github.com/jmrashed/video-teleprompter/releases/latest)
+[![Commit activity](https://img.shields.io/github/commit-activity/m/jmrashed/video-teleprompter?label=commits)](https://github.com/jmrashed/video-teleprompter/commits/main)
 [![Last commit](https://img.shields.io/github/last-commit/jmrashed/video-teleprompter)](https://github.com/jmrashed/video-teleprompter/commits/main)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<br>
+[![Stars](https://img.shields.io/github/stars/jmrashed/video-teleprompter?style=flat&logo=github&label=stars&color=ffc247)](https://github.com/jmrashed/video-teleprompter/stargazers)
+[![Forks](https://img.shields.io/github/forks/jmrashed/video-teleprompter?style=flat&logo=github&label=forks)](https://github.com/jmrashed/video-teleprompter/forks)
+[![Contributors](https://img.shields.io/github/contributors/jmrashed/video-teleprompter)](https://github.com/jmrashed/video-teleprompter/graphs/contributors)
+[![Good first issues](https://img.shields.io/github/issues/jmrashed/video-teleprompter/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/jmrashed/video-teleprompter/contribute)
+[![Pull requests merged](https://img.shields.io/github/issues-search/jmrashed/video-teleprompter?query=is%3Apr%20is%3Amerged&label=PRs%20merged&color=8957e5)](https://github.com/jmrashed/video-teleprompter/pulls?q=is%3Apr+is%3Amerged)
 
 </p>
 

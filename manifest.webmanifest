@@ -1,7 +1,7 @@
 {
     "id": "./",
-    "name": "Video Teleprompter",
-    "short_name": "Teleprompter",
+    "name": "Jm Teleprompter",
+    "short_name": "Jm Teleprompter",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",

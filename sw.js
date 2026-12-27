@@ -1,12 +1,13 @@
 // Precache the small app shell as a single version. Bump this when a release changes
 // any of these files (see CONTRIBUTING.md). The scope keeps sibling apps' caches separate.
-const VERSION = "1";
+const VERSION = "6";
 const PREFIX = "video-teleprompter:" + self.registration.scope + ":";
 const CACHE = PREFIX + VERSION;
 const BASE = new URL(self.registration.scope);
 const FILES = ["./", "index.html", "css/teleprompter.css",
     "css/fonts/atkinson-hyperlegible-400.woff2", "css/fonts/atkinson-hyperlegible-700.woff2",
-    "js/teleprompter.js", "js/recorder.js", "js/share.js", "js/extras.js",
+    "css/fonts/noto-sans-bengali.woff2",
+    "js/i18n.js", "js/teleprompter.js", "js/recorder.js", "js/overlay.js", "js/share.js", "js/extras.js",
     "data/script.json", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
     "docs/demo-poster.jpg"];
 const ASSETS = new Set(FILES.map(file => new URL(file, BASE).href));

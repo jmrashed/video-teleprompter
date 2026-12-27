@@ -112,7 +112,7 @@ addEventListener("load", () => setTimeout(async () => {
         HTMLAnchorElement.prototype.click = function () {}; // no real download in tests
         const supported = () => [...formatSelect.options].every(option => MediaRecorder.isTypeSupported(option.value));
         const until = async test => { for (let i = 0; i < 50 && !test(); i++) await sleep(100); };
-        cameraButton.click(); await until(() => filming());
+        cameraButton.click(); await until(() => filming() && !opening);
         ok("Camera button starts the camera", !!stream && !recordButton.hidden);
         ok("format list has only video formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
@@ -137,7 +137,7 @@ addEventListener("load", () => setTimeout(async () => {
         ok("lost camera keeps the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:") && $("take").open);
         deleteTake(); ok("deleting a take removes it", !unsaved && saveLink.hidden && !saveLink.hasAttribute("href") && !$("take").open);
 
-        micButton.click(); await until(() => stream && !filming());
+        micButton.click(); await until(() => stream && !filming() && !opening);
         ok("Microphone button starts the microphone without the camera",
             !!stream && stream.getVideoTracks().length === 0 && !recordButton.hidden && !document.body.classList.contains("filming") && micButton.textContent === "Microphone off");
         ok("format list has only audio formats this browser records",

@@ -1,15 +1,15 @@
 // Precache the small app shell as a single version. Bump this when a release changes
 // any of these files (see CONTRIBUTING.md). The scope keeps sibling apps' caches separate.
-const VERSION = "6";
+const VERSION = "7";
 const PREFIX = "video-teleprompter:" + self.registration.scope + ":";
 const CACHE = PREFIX + VERSION;
 const BASE = new URL(self.registration.scope);
-const FILES = ["./", "index.html", "css/teleprompter.css",
-    "css/fonts/atkinson-hyperlegible-400.woff2", "css/fonts/atkinson-hyperlegible-700.woff2",
-    "css/fonts/noto-sans-bengali.woff2",
-    "js/i18n.js", "js/teleprompter.js", "js/recorder.js", "js/overlay.js", "js/share.js", "js/extras.js",
-    "data/script.json", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
-    "docs/demo-poster.jpg"];
+const FILES = ["./", "index.html", "assets/css/teleprompter.css",
+    "assets/css/fonts/atkinson-hyperlegible-400.woff2", "assets/css/fonts/atkinson-hyperlegible-700.woff2",
+    "assets/css/fonts/noto-sans-bengali.woff2",
+    "assets/js/i18n.js", "assets/js/teleprompter.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js",
+    "data/script.json", "manifest.webmanifest", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
+    "assets/media/demo-poster.jpg"];
 const ASSETS = new Set(FILES.map(file => new URL(file, BASE).href));
 const INDEX = new URL("index.html", BASE).href;
 const SCRIPT = new URL("data/script.json", BASE).href;

@@ -38,7 +38,7 @@ It runs in your browser. No install, no account, no build step.
 
 ## See it in action
 
-[![Watch the 51-second demo: how to add a script, play, set the speed and pause](docs/demo-poster.jpg)](https://jmrashed.github.io/video-teleprompter/docs/demo.mp4)
+[![Watch the 51-second demo: how to add a script, play, set the speed and pause](assets/media/demo-poster.jpg)](https://jmrashed.github.io/video-teleprompter/assets/media/demo.mp4)
 
 *51 seconds, with sound and captions. Recorded with the app, then edited to add the drawings.*
 
@@ -145,10 +145,10 @@ voice recordings as M4A, WebM or OGG, depending on the browser. Reports from oth
 | Path | What it holds |
 |---|---|
 | `index.html` | Buttons and page layout |
-| `css/teleprompter.css` | Colours, fonts, sizes |
-| `js/teleprompter.js` | Scrolling, controls, loading scripts |
-| `js/recorder.js` | Camera preview and video recording |
-| `js/share.js` | Share button and share panel |
+| `assets/css/teleprompter.css` | Colours, fonts, sizes |
+| `assets/js/teleprompter.js` | Scrolling, controls, loading scripts |
+| `assets/js/recorder.js` | Camera preview and video recording |
+| `assets/js/share.js` | Share button and share panel |
 | `data/script.json` | Default speech and settings |
 | `tests/` | Browser tests and report checks |
 | `scripts/ai_report.py` | Report of how much work AI agents did |

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <title>Jm Teleprompter</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
 <meta name="description" content="A free browser-based teleprompter for recording videos or going live while reading a script. No sign-up, no install, and everything stays on your device.">
 <meta property="og:title" content="Jm Teleprompter">
 <meta property="og:description" content="A free browser-based teleprompter for recording videos or going live while reading a script. No sign-up, no install, and everything stays on your device.">
@@ -17,13 +17,13 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Jm Teleprompter: read your script and look at the camera. Free, in your browser, no sign-up.">
 <meta name="twitter:card" content="summary_large_image">
-<link href="css/teleprompter.css" rel="stylesheet">
-<script src="js/i18n.js" defer></script>
-<script src="js/teleprompter.js" defer></script>
-<script src="js/recorder.js" defer></script>
-<script src="js/overlay.js" defer></script>
-<script src="js/share.js" defer></script>
-<script src="js/extras.js" defer></script>
+<link href="assets/css/teleprompter.css" rel="stylesheet">
+<script src="assets/js/i18n.js" defer></script>
+<script src="assets/js/teleprompter.js" defer></script>
+<script src="assets/js/recorder.js" defer></script>
+<script src="assets/js/overlay.js" defer></script>
+<script src="assets/js/share.js" defer></script>
+<script src="assets/js/extras.js" defer></script>
 </head>
 
 <body>
@@ -69,13 +69,13 @@
 
 <video id="preview" muted autoplay playsinline></video>
 <div id="frame" hidden></div>
-<img id="brand" src="icon.svg" alt="Jm Teleprompter" width="40" height="40">
+<img id="brand" src="assets/icons/icon.svg" alt="Jm Teleprompter" width="40" height="40">
 <time id="clock"><span id="clock-time"></span><span id="clock-date"></span></time>
 <div id="recording"></div>
 <div id="stage"><div id="speech"></div></div>
 <img id="logo" alt="Your logo. Drag it, or move it with the arrow keys" data-i18n-alt="Your logo. Drag it, or move it with the arrow keys" tabindex="0" draggable="false" hidden>
 <main id="welcome" hidden>
-    <img src="icon.svg" alt="" width="76" height="76">
+    <img src="assets/icons/icon.svg" alt="" width="76" height="76">
     <p class="brand">Jm Teleprompter</p>
     <h1 data-i18n="Add your speech">Add your speech</h1>
     <p data-i18n="Free, with no sign-up. Your script and recordings stay on this device.">Free, with no sign-up. Your script and recordings stay on this device.</p>
@@ -222,7 +222,7 @@
 <dialog id="demo" aria-labelledby="demo-title">
     <form method="dialog">
         <h2 id="demo-title" data-i18n="How it works">How it works</h2>
-        <video id="demo-video" src="docs/demo.mp4" poster="docs/demo-poster.jpg" controls playsinline preload="none"></video>
+        <video id="demo-video" src="assets/media/demo.mp4" poster="assets/media/demo-poster.jpg" controls playsinline preload="none"></video>
         <div class="group"><button class="primary" data-i18n="Close">Close</button></div>
     </form>
 </dialog>

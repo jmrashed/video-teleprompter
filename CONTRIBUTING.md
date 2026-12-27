@@ -20,6 +20,9 @@ The first runs the page in a browser and needs Python 3 and Chrome or Edge; set 
 if it is not found. The second checks the AI report script.
 Add a check to `tests/tests.js` when you fix a bug or add behaviour.
 
+When changing any app-shell file listed in sw.js, bump its VERSION in the same change so a
+new worker precaches the new release and removes the old scoped cache.
+
 ## Ground rules
 
 - Plain HTML, CSS and JavaScript. No frameworks, no build step, no dependencies.

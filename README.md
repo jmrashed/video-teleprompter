@@ -65,6 +65,15 @@ It runs in your browser. No install, no account, no build step.
 
 Or skip the download and use the [live page](https://jmrashed.github.io/video-teleprompter/).
 
+## Install and use offline
+
+Open the hosted page while connected and let it finish loading once. On browsers that offer
+installation, use **Install app** in the top bar or the browser's install menu. On iPhone or
+iPad, use Safari's **Share > Add to Home Screen**. You can then reopen the app and read, edit
+or record a script without a connection. Camera and microphone permissions still apply.
+The optional demo video and external websites need internet. The downloaded zip also works by
+double-clicking its index.html, without service workers or installation.
+
 ## Record a video
 
 Press **Camera** and allow the camera and microphone, then **Record**. Press **Stop** to save the video

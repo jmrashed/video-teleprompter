@@ -27,30 +27,43 @@ function setButton(button, icon, label) {
     setText(button.querySelector(".tip"), label);
 }
 
+// startPos: the first line sits on the reading arrows. endPos: the last line has reached them.
+// done: how far the text has travelled between the two, 0 at the start and 1 at the end.
 const startPos = () => innerHeight * 0.35;
 const endPos = () => startPos() - Math.max(0, speech.offsetHeight - fontSize * 1.6);
 const done = () => (startPos() - position) / (startPos() - endPos() || 1);
 
-function wordsPerMinute() {
+// speed is in pixels per second, so distance / speed is the reading time in seconds
+function wordsPerMinute(distance = startPos() - endPos()) {
     if (!ready) return null;
-    const distance = startPos() - endPos();
     if (distance <= 0 || !wordCount) return null;
     return Math.round(wordCount * speed.value * 60 / distance);
 }
 
+// the buttons render() greys out, looked up once because it runs on every animation frame
+const actionButtons = Object.fromEntries(["restart", "back", "next", "slower", "faster", "smaller", "bigger", "mirror"]
+    .map(name => [name, document.querySelector(`[data-action="${name}"]`)]));
+
+// writing the same text again still replaces the DOM node, so skip it
+function write(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+}
+
 function render() {
+    // measured once, before any style below is changed
+    const start = startPos(), end = endPos(), distance = start - end;
     place = Math.min(1, Math.max(0, done()));
     speech.style.transform = `translateY(${position}px)`;
     $("progress").style.transform = `scaleX(${place})`;
     // here, so Restart and Back also change "Again" back to "Play"
     if (!playing && !held && !countTimer) {
-        const over = ready && position <= endPos() && position < startPos();
+        const over = ready && position <= end && position < start;
         setButton(playButton, over ? "restart" : "play", over ? "Again" : "Play");
     }
-    const left = Math.max(0, Math.ceil((position - endPos()) / speed.value));
-    $("time-left").textContent = ready ? t("{time} left", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }) : "";
-    const wpm = wordsPerMinute();
-    $("wpm").textContent = wpm === null ? "" : t("{wpm} WPM", { wpm });
+    const left = Math.max(0, Math.ceil((position - end) / speed.value));
+    write($("time-left"), ready ? t("{time} left", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }) : "");
+    const wpm = wordsPerMinute(distance);
+    write($("wpm"), wpm === null ? "" : t("{wpm} WPM", { wpm }));
     $("speed-value").value = speed.value;
     $("font-value").value = fontSize;
     widthInput.value = columnWidth;
@@ -58,11 +71,11 @@ function render() {
 
     $("welcome").hidden = ready;
     // an estimate: the time the scroll takes at this speed, against the chosen video length
-    const over = Math.round((startPos() - endPos()) / speed.value) - target.value;
-    $("fit").textContent = !ready || target.value === "0" ? ""
+    const over = Math.round(distance / speed.value) - target.value;
+    write($("fit"), !ready || target.value === "0" ? ""
         : over > 0 ? t("{over} s over {target} s", { over, target: target.value })
         : over < 0 ? t("{over} s under {target} s", { over: -over, target: target.value })
-        : t("fits {target} s", { target: target.value });
+        : t("fits {target} s", { target: target.value }));
 
     // grey out what cannot be used right now
     const off = {
@@ -70,18 +83,19 @@ function render() {
         slower: speed.value === speed.min, faster: speed.value === speed.max,
         smaller: fontSize <= 20, bigger: fontSize >= 100
     };
-    for (const name in off) document.querySelector(`[data-action="${name}"]`).disabled = off[name];
+    for (const name in off) actionButtons[name].disabled = off[name];
     playButton.disabled = !ready;
-    document.querySelector('[data-action="mirror"]').setAttribute("aria-pressed", document.body.classList.contains("mirror"));
+    actionButtons.mirror.setAttribute("aria-pressed", document.body.classList.contains("mirror"));
 }
 
 function animate(now) {
     // time-based, so the speed is the same on 60 Hz and 120 Hz screens
     position -= speed.value * Math.min(now - lastTime, 100) / 1000;
     lastTime = now;
-    if (position <= endPos()) {
-        position = endPos();
-        pause();
+    const end = endPos();
+    if (position <= end) {
+        position = end;
+        return pause(); // renders, and no further frame is requested
     }
     render();
     if (playing) frame = requestAnimationFrame(animate);
@@ -153,12 +167,13 @@ function restart() {
     render();
 }
 
-// -1 moves the text up (forward), 1 moves it down (back)
+// negative pixels move the text up (forward), positive move it down (back); stops at both ends
 function moveBy(pixels) {
     position = Math.max(endPos(), Math.min(startPos(), position + pixels));
     render();
 }
 
+// one jump of a few lines: -1 is forward (Page Down), 1 is back (Page Up)
 function moveText(direction) {
     moveBy(direction * fontSize * 3.2);
 }
@@ -170,13 +185,14 @@ function changeSpeed(direction) {
     wake();
 }
 
-// keeps your place in the speech when the text size or window changes
+// puts the current text size on the page
 function applyFont() {
     speech.style.fontSize = fontSize + "px";
     // the arrows follow the middle of the line being read
     document.documentElement.style.setProperty("--reading-size", fontSize + "px");
 }
 
+// setFont and setWidth keep your place in the speech while the layout changes
 function setFont(size) {
     const at = place;
     fontSize = Math.max(20, Math.min(100, size));

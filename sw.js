@@ -1,6 +1,6 @@
 // Precache the small app shell as a single version. Bump this when a release changes
 // any of these files (see CONTRIBUTING.md). The scope keeps sibling apps' caches separate.
-const VERSION = "3";
+const VERSION = "4";
 const PREFIX = "video-teleprompter:" + self.registration.scope + ":";
 const CACHE = PREFIX + VERSION;
 const BASE = new URL(self.registration.scope);

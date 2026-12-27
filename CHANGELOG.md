@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Save recording chunks in IndexedDB as they arrive so long takes use less memory
 - Bangla sample script (`data/script.bn.json`) and local Noto Sans Bengali font
 - The app is now called Jm Teleprompter, with a new logo
 - Optional subtitles and a draggable logo in recorded videos

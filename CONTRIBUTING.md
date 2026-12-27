@@ -20,6 +20,14 @@ The first runs the page in a browser and needs Python 3 and Chrome or Edge; set 
 if it is not found. The second checks the AI report script.
 Add a check to `tests/tests.js` when you fix a bug or add behaviour.
 
+End-to-end tests with real clicks, in real Chrome and Edge windows, are optional and run separately.
+Run them before a release, or when you change the floating window or recording:
+
+```
+pip install playwright
+python tests/e2e/run_e2e.py
+```
+
 When changing any app-shell file listed in sw.js, bump its VERSION in the same change so a
 new worker precaches the new release and removes the old scoped cache.
 

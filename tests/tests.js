@@ -283,6 +283,10 @@ addEventListener("load", () => setTimeout(async () => {
         ok("a hidden tab keeps scrolling while the floating window is open", playing && position < from);
         press("Space");
         ok("Space in the floating window pauses", !playing);
+        $("share").showModal();
+        press("Space");
+        ok("floating keys work while a dialog is open in the tab", playing || !!countTimer);
+        pause(); $("share").close();
         inPopout('[data-pop="toggle"]').click();
         ok("the floating play button starts it again", playing || !!countTimer);
         pause(); run();

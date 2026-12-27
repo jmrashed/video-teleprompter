@@ -53,7 +53,10 @@ class Popout {
         if (playing) cancelAnimationFrame(frame);
         this.window = view;
         this.text = null;
-        if (playing) frame = view.requestAnimationFrame(animate);
+        if (playing) {
+            frame = view.requestAnimationFrame(animate);
+            keepAwake();
+        }
         view.addEventListener("keydown", handleKey);
         view.addEventListener("resize", () => this.update());
         view.addEventListener("pagehide", () => { if (this.window === view) this.closed(); });

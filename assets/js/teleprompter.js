@@ -140,12 +140,21 @@ function run() {
     setButton(playButton, "pause", "Pause");
     lastTime = performance.now();
     frame = frameHost().requestAnimationFrame(animate);
-    // stop the screen from going dark while recording
-    navigator.wakeLock?.request("screen")
-        .then(lock => playing && !wakeLock ? wakeLock = lock : lock.release())
-        .catch(() => {});
+    keepAwake();
     wake();
     dispatchEvent(new Event("scrollstart"));
+}
+
+// Stop the screen from going dark while the text moves. A hidden tab loses its lock and cannot
+// take a new one, so ask through the floating window when that is what is being read.
+function keepAwake() {
+    frameHost().navigator.wakeLock?.request("screen")
+        .then(lock => {
+            if (!playing) return lock.release();
+            wakeLock?.release().catch(() => {});
+            wakeLock = lock;
+        })
+        .catch(() => {});
 }
 
 function pause() {
@@ -374,7 +383,8 @@ const keyActions = {
 
 // also used by the floating window
 function handleKey(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || e.target.matches("select")) return;
+    // a dialog blocks its own page's keys, not those typed in the floating window
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.ownerDocument === document && dialogOpen()) || e.target.matches("select")) return;
     // Up and Down on a focused slider move that slider
     if ((e.code === "ArrowUp" || e.code === "ArrowDown") && e.target.matches('input[type="range"]')) return;
     // a button reached with Tab keeps its normal Space / Enter behaviour

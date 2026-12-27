@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: zip -r video-teleprompter.zip index.html css js data/script.json docs/demo.mp4 docs/demo-poster.jpg sw.js manifest.webmanifest icon.svg LICENSE
+      - run: zip -r video-teleprompter.zip index.html css js data/script.json docs/demo.mp4 docs/demo-poster.jpg sw.js manifest.webmanifest icon.svg icon-192.png icon-512.png LICENSE
       - run: gh release create "$GITHUB_REF_NAME" video-teleprompter.zip --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

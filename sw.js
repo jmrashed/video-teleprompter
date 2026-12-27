@@ -1,18 +1,57 @@
-// Lets the installed app open without a connection. The network comes first, so updates arrive at once.
-const CACHE = "teleprompter";
-const FILES = ["./", "index.html", "css/teleprompter.css", "js/teleprompter.js", "js/recorder.js",
-    "js/share.js", "js/extras.js", "manifest.webmanifest", "icon.svg"];
+// Precache the small app shell as a single version. Bump this when a release changes
+// any of these files (see CONTRIBUTING.md). The scope keeps sibling apps' caches separate.
+const VERSION = "1";
+const PREFIX = "video-teleprompter:" + self.registration.scope + ":";
+const CACHE = PREFIX + VERSION;
+const BASE = new URL(self.registration.scope);
+const FILES = ["./", "index.html", "css/teleprompter.css",
+    "css/fonts/atkinson-hyperlegible-400.woff2", "css/fonts/atkinson-hyperlegible-700.woff2",
+    "js/teleprompter.js", "js/recorder.js", "js/share.js", "js/extras.js",
+    "data/script.json", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
+    "docs/demo-poster.jpg"];
+const ASSETS = new Set(FILES.map(file => new URL(file, BASE).href));
+const INDEX = new URL("index.html", BASE).href;
+const SCRIPT = new URL("data/script.json", BASE).href;
 
-addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))));
-addEventListener("fetch", e => {
-    const { request } = e;
-    // videos are large and fetched in pieces, so they are left to the browser
-    if (request.method !== "GET" || new URL(request.url).origin !== location.origin || request.headers.has("range")) return;
-    e.respondWith(fetch(request).then(response => {
-        if (response.status === 200) {
-            const copy = response.clone();
-            e.waitUntil(caches.open(CACHE).then(cache => cache.put(request, copy)));
-        }
-        return response;
-    }).catch(async () => await caches.match(request, { ignoreSearch: true }) || Response.error()));
+addEventListener("install", event => {
+    event.waitUntil(caches.open(CACHE).then(cache =>
+        cache.addAll(FILES.map(file => new Request(new URL(file, BASE), { cache: "reload" })))
+    ).then(() => self.skipWaiting()));
+});
+
+addEventListener("activate", event => {
+    event.waitUntil(caches.keys().then(keys => Promise.all(keys
+        .filter(key => key.startsWith(PREFIX) && key !== CACHE)
+        .map(key => caches.delete(key))
+    )).then(() => self.clients.claim()));
+});
+
+addEventListener("fetch", event => {
+    const { request } = event;
+    const url = new URL(request.url);
+    // Only the app's public shell is cached. Never intercept external links, uploads,
+    // arbitrary same-origin URLs or the large demo/recording video range requests.
+    if (request.method !== "GET" || url.origin !== BASE.origin || request.headers.has("range")) return;
+    if (request.mode === "navigate" &&
+        (url.pathname === BASE.pathname || url.pathname === new URL(INDEX).pathname)) {
+        event.respondWith(caches.open(CACHE).then(async cache =>
+            await cache.match(INDEX) || fetch(request)));
+    } else if (url.href === SCRIPT) {
+        // A site owner can edit the default script without publishing a new app version.
+        // Keep the latest successful public configuration for a disconnected visit.
+        event.respondWith(caches.open(CACHE).then(async cache => {
+            try {
+                const response = await fetch(request);
+                if (response.ok && response.type === "basic") {
+                    await cache.put(request, response.clone()).catch(() => {});
+                }
+                return response;
+            } catch {
+                return await cache.match(request) || Response.error();
+            }
+        }));
+    } else if (ASSETS.has(url.href)) {
+        event.respondWith(caches.open(CACHE).then(async cache =>
+            await cache.match(request) || fetch(request)));
+    }
 });

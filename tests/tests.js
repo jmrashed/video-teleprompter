@@ -30,6 +30,8 @@ addEventListener("load", () => setTimeout(async () => {
         $("phone").close();
         $("demo-button").click(); ok("demo button opens the video", $("demo").open && demoVideo.getAttribute("src") === "docs/demo.mp4");
         $("demo").close();
+        ok("double-click use does not register a worker or manifest", location.protocol === "file:"
+            && !document.querySelector('link[rel="manifest"]') && !navigator.serviceWorker?.controller);
         ok("install button waits for the browser to offer it", installButton.hidden);
         let prompted = false;
         const offer = Object.assign(new Event("beforeinstallprompt"), { prompt: () => prompted = true });
@@ -38,6 +40,9 @@ addEventListener("load", () => setTimeout(async () => {
         showClock(new Date(2026, 0, 2, 15, 7));
         ok("clock shows the local time and date", /(3|15):07/.test($("clock-time").textContent) && /2/.test($("clock-date").textContent));
         showClock();
+        ok("page carries the project name and logo", document.title === "Jm Teleprompter" && !!document.querySelector('link[rel="icon"][href="icon.svg"]'));
+        ok("logo stays on screen beside the clock", $("brand").naturalWidth > 0
+            && $("brand").getBoundingClientRect().right <= $("clock").getBoundingClientRect().left);
         useText(long);
         ok("loads a script", ready && speech.textContent === long);
         ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));
@@ -107,7 +112,7 @@ addEventListener("load", () => setTimeout(async () => {
         HTMLAnchorElement.prototype.click = function () {}; // no real download in tests
         const supported = () => [...formatSelect.options].every(option => MediaRecorder.isTypeSupported(option.value));
         const until = async test => { for (let i = 0; i < 50 && !test(); i++) await sleep(100); };
-        cameraButton.click(); await until(() => filming());
+        cameraButton.click(); await until(() => filming() && !opening);
         ok("Camera button starts the camera", !!stream && !recordButton.hidden);
         ok("format list has only video formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
@@ -119,15 +124,20 @@ addEventListener("load", () => setTimeout(async () => {
         pause(); ok("pausing text keeps recording", recorder?.state === "recording");
         record(); await sleep(1500);
         ok("stop gives a video", !recorder && saveLink.href.startsWith("blob:") && /\.(mp4|webm)$/.test(saveLink.download) && saveLink.textContent === "Save video");
+        ok("a finished take opens for review", $("take").open && unsaved && takeVideo.src === saveLink.href);
+        $("take").close(); record(); await sleep(200);
+        ok("an unsaved take is shown again, not replaced", $("take").open && !recorder && !waiting);
+        $("take-save").click(); ok("saving closes the review", !$("take").open && !unsaved);
         ok("format can change again after recording", !formatSelect.disabled);
         turnOff(); ok("camera stops", !stream && recordButton.hidden);
 
         await cameraOn(); saveLink.removeAttribute("href");
         restart(); record(); await sleep(4500);
         stream.getTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
-        ok("lost camera saves the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:"));
+        ok("lost camera keeps the video and switches off", !stream && !recorder && saveLink.href.startsWith("blob:") && $("take").open);
+        deleteTake(); ok("deleting a take removes it", !unsaved && saveLink.hidden && !saveLink.hasAttribute("href") && !$("take").open);
 
-        micButton.click(); await until(() => stream && !filming());
+        micButton.click(); await until(() => stream && !filming() && !opening);
         ok("Microphone button starts the microphone without the camera",
             !!stream && stream.getVideoTracks().length === 0 && !recordButton.hidden && !document.body.classList.contains("filming") && micButton.textContent === "Microphone off");
         ok("format list has only audio formats this browser records",
@@ -139,11 +149,39 @@ addEventListener("load", () => setTimeout(async () => {
         record(); await sleep(1500);
         ok("stop gives an audio file in the chosen format",
             !recorder && saveLink.href.startsWith("blob:") && saveLink.download.endsWith("." + extensionFor(lastFormat)) && saveLink.textContent === "Save audio");
+        saveTake();
         await cameraOn();
+        let heard = 0;
+        for (let i = 0; i < 30; i++) { await sleep(100); heard = Math.max(heard, +micLevel.getAttribute("aria-valuenow")); }
+        ok("microphone level meter moves with sound", !micLevel.hidden && heard > 0);
         ok("camera switches the microphone off", stream.getVideoTracks().length === 1 && micButton.textContent === "Microphone" && cameraButton.textContent === "Camera off");
         await micOn();
         ok("microphone switches the camera off", stream.getVideoTracks().length === 0 && cameraButton.textContent === "Camera" && !document.body.classList.contains("filming"));
-        turnOff(); ok("microphone stops", !stream && recordButton.hidden && micButton.textContent === "Microphone");
+        turnOff(); ok("microphone stops", micLevel.hidden && !stream && recordButton.hidden && micButton.textContent === "Microphone");
+
+        const db = await openChunkStore();
+        let leftInDb = -1;
+        if (db) {
+            leftInDb = await new Promise(resolve => {
+                const req = db.transaction(CHUNK_STORE, "readonly").objectStore(CHUNK_STORE).count();
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(-1);
+            });
+            db.close();
+        }
+        ok("chunk store is cleaned up after saving", !db || leftInDb === 0);
+
+        const db = await openChunkStore();
+        let leftInDb = -1;
+        if (db) {
+            leftInDb = await new Promise(resolve => {
+                const req = db.transaction(CHUNK_STORE, "readonly").objectStore(CHUNK_STORE).count();
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(-1);
+            });
+            db.close();
+        }
+        ok("chunk store is cleaned up after saving", !db || leftInDb === 0);
 
         let threw = false;
         try { applyConfig("{}"); } catch { threw = true; }
@@ -155,6 +193,16 @@ addEventListener("load", () => setTimeout(async () => {
         ok("rejects unsupported file types", !$("toast").hidden && $("toast-text").textContent.includes("use a .txt, .md or .json file"));
 
         const stub = (object, name, value) => Object.defineProperty(object, name, { value, configurable: true, writable: true });
+
+        const realIDB = window.indexedDB;
+        stub(window, "indexedDB", null);
+        await cameraOn(); saveLink.removeAttribute("href");
+        restart(); record(); await sleep(4500);
+        record(); await sleep(1500);
+        ok("falls back to memory when IndexedDB is unavailable", !recorder && saveLink.href.startsWith("blob:"));
+        deleteTake();
+        turnOff();
+        stub(window, "indexedDB", realIDB);
         const links = [...document.querySelectorAll("[data-network]")];
         $("share-button").click();
         ok("share opens the share panel", $("share").open);
@@ -184,6 +232,32 @@ addEventListener("load", () => setTimeout(async () => {
         window.matchMedia = realMatchMedia;
         delete navigator.share;
 
+        useText(long);
+        await cameraOn();
+        ok("subtitle and logo buttons appear with the camera", !subtitleButton.hidden && !logoButton.hidden);
+        ok("subtitle is the line at the arrows", currentLine() && long.startsWith(currentLine().slice(0, 20)));
+        const firstTop = speechLines()[0].top;
+        moveBy(-(speechLines()[3].top - firstTop));
+        ok("subtitle follows the scroll", currentLine() === speechLines()[3].text);
+        subtitleButton.click(); ok("subtitles switch on", subtitles && subtitleButton.getAttribute("aria-pressed") === "true");
+        logoImage.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#f00"/></svg>');
+        await logoImage.decode(); await sleep(100);
+        ok("logo shows over the picture", !logoImage.hidden && logoButton.textContent === "Remove logo");
+        moveLogo(-5, 5); ok("logo stays inside the picture", logoPlace.x === 0 && logoPlace.y === 1);
+        const speedBefore = speed.value;
+        logoImage.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true }));
+        ok("arrow keys move the logo, not the speed", logoPlace.y < 1 && speed.value === speedBefore);
+        restart(); record(); await sleep(4500);
+        const spot = logoRect(composer?.canvas.width, composer?.canvas.height);
+        const pixel = composer?.canvas.getContext("2d").getImageData(spot.x + spot.w / 2, spot.y + spot.h / 2, 1, 1).data;
+        ok("logo is drawn into the recorded picture", recorder?.state === "recording" && pixel[0] > 200 && pixel[1] < 60);
+        record(); await sleep(1500);
+        ok("a take with subtitles and logo is saved", !composer && saveLink.href.startsWith("blob:") && $("take").open);
+        ok("the microphone keeps working after the take", stream.getAudioTracks()[0].readyState === "live");
+        deleteTake(); logoButton.click(); subtitleButton.click();
+        ok("logo and subtitles can be removed", logoImage.hidden && !subtitles && !localStorage.getItem("teleprompter-logo"));
+        turnOff(); ok("their buttons hide with the camera", subtitleButton.hidden && logoButton.hidden);
+
         const realGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         stub(navigator.mediaDevices, "getUserMedia", async constraints => {
             if (constraints.audio) throw Object.assign(new Error("no mic"), { name: "NotFoundError" });
@@ -208,6 +282,135 @@ addEventListener("load", () => setTimeout(async () => {
         });
         await micOn();
         ok("no microphone says so", !stream && $("toast-text").textContent.includes("No microphone found"));
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+
+        // The real browser's fake source cannot model a removable USB camera.
+        // List synthetic devices and map their ids onto the browser's fake
+        // tracks, so preview/recording still exercise actual MediaStreams.
+        const realEnumerateDevices = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+        const camera1 = { kind: "videoinput", deviceId: "cam-1", label: "Front camera" };
+        const camera2 = { kind: "videoinput", deviceId: "cam-2", label: "USB camera" };
+        const mic1 = { kind: "audioinput", deviceId: "mic-1", label: "Built-in microphone" };
+        const mic2 = { kind: "audioinput", deviceId: "mic-2", label: "USB microphone" };
+        const alias = { kind: "audioinput", deviceId: "default", label: "Default microphone" };
+        let available = [camera1, camera2, mic1, mic2, alias];
+        let mediaRequests = [], denyDevice = false;
+        stub(navigator.mediaDevices, "enumerateDevices", async () => available);
+        stub(navigator.mediaDevices, "getUserMedia", async constraints => {
+            mediaRequests.push(constraints);
+            if (denyDevice) throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+            const chosen = {};
+            for (const [key, kind] of [["video", "videoinput"], ["audio", "audioinput"]]) {
+                if (!constraints[key]) continue;
+                const id = constraints[key]?.deviceId?.exact;
+                if (id && !available.some(d => d.deviceId === id))
+                    throw Object.assign(new Error("device removed"), { name: "OverconstrainedError" });
+                chosen[key] = id || available.find(d => d.kind === kind && d.deviceId !== "default")?.deviceId;
+            }
+            const result = await realGetUserMedia({ video: !!constraints.video, audio: !!constraints.audio });
+            for (const track of result.getTracks())
+                stub(track, "getSettings", () => ({ deviceId: chosen[track.kind] }));
+            return result;
+        });
+        ok("device choices are hidden before permission", devicesButton.hidden);
+        await cameraOn();
+        ok("multiple physical devices show both choices",
+            !devicesButton.hidden && !$("camera-choice").hidden && !$("mic-choice").hidden
+            && cameraDevice.options.length === 3 && micDevice.options.length === 3);
+        devicesButton.click();
+        ok("device control opens its compact dialog", devicesDialog.open);
+        cameraDevice.value = "cam-2"; cameraDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("choosing a camera requests its exact device id and preserves microphone",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-2"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && mediaRequests.at(-1).video.deviceId?.exact === "cam-2"
+            && devicesDialog.open);
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("choosing microphone preserves selected camera",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-2"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && mediaRequests.at(-1).audio.deviceId?.exact === "mic-2");
+        devicesDialog.close();
+        turnOff();
+        devicePrefs = loadDevicePrefs(); // same read performed on every page load
+        await cameraOn();
+        ok("device choices are remembered across a fresh preference load",
+            cameraDevice.value === "cam-2" && micDevice.value === "mic-2"
+            && stream.getVideoTracks()[0].getSettings().deviceId === "cam-2"
+            && stream.getAudioTracks()[0].getSettings().deviceId === "mic-2");
+        restart();
+        record();
+        ok("device switching is disabled during countdown",
+            waiting && devicesButton.disabled && cameraDevice.disabled && micDevice.disabled);
+        pause();
+        ok("device switching is restored when countdown is cancelled", !devicesButton.disabled);
+        beginRecording();
+        const recordedStream = stream, requestsBefore = mediaRequests.length;
+        cameraDevice.value = "cam-1"; cameraDevice.dispatchEvent(new Event("change"));
+        micDevice.value = "mic-1"; micDevice.dispatchEvent(new Event("change"));
+        await sleep(100);
+        ok("recording cannot switch devices even on a programmatic change",
+            recorder?.state === "recording" && stream === recordedStream
+            && mediaRequests.length === requestsBefore && devicesButton.disabled && cameraDevice.disabled && micDevice.disabled);
+        stopRecording(); await until(() => !recorder);
+        ok("device switching is restored after recording", !devicesButton.disabled);
+        deleteTake();
+        turnOff();
+        available = [camera1, mic1, mic2, alias]; // selected camera unplugged
+        await cameraOn();
+        ok("unplugged saved camera falls back to default while keeping microphone",
+            stream?.getVideoTracks()[0]?.getSettings().deviceId === "cam-1"
+            && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && $("camera-choice").hidden && !$("mic-choice").hidden
+            && loadDevicePrefs().video === "");
+        turnOff();
+        available = [camera1, mic1, alias]; // selected microphone unplugged too
+        await micOn();
+        ok("unplugged saved microphone falls back to default and one-device list stays hidden",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && devicesButton.hidden && $("camera-choice").hidden && $("mic-choice").hidden
+            && loadDevicePrefs().audio === "");
+        turnOff(); await cameraOn();
+        ok("one physical camera and microphone (plus default alias) do not add a dock control",
+            filming() && devicesButton.hidden);
+        turnOff();
+        available = [camera1, camera2, mic1, mic2, alias];
+        await micOn();
+        ok("voice-only mode offers only microphone selection", $("camera-choice").hidden && !$("mic-choice").hidden);
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("voice-only microphone choice requests the selected mic without video",
+            !filming() && stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2"
+            && !mediaRequests.at(-1).video);
+        const beforeMissing = stream.getTracks();
+        available = [camera1, camera2, mic1, alias]; // stale option, removed before selection
+        micDevice.value = "mic-2"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("device unplugged during selection falls back and releases replaced tracks",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-1"
+            && beforeMissing.every(track => track.readyState === "ended")
+            && devicesButton.hidden && loadDevicePrefs().audio === "");
+        turnOff();
+        available = [camera1, camera2, mic1, mic2, alias];
+        await micOn({ ...devicePrefs, audio: "mic-2" });
+        const beforeDenied = stream.getTracks();
+        denyDevice = true;
+        micDevice.value = "mic-1"; micDevice.dispatchEvent(new Event("change"));
+        await until(() => !opening);
+        ok("rejected device selection releases tracks and retains previous preference",
+            !stream && beforeDenied.every(track => track.readyState === "ended")
+            && recordButton.hidden && devicesButton.hidden && !micButton.disabled
+            && loadDevicePrefs().audio === "mic-2");
+        denyDevice = false;
+        await micOn();
+        ok("reopening after selection denial still uses previous choice",
+            stream?.getAudioTracks()[0]?.getSettings().deviceId === "mic-2");
+        turnOff();
+        localStorage.removeItem("teleprompter-devices");
+        devicePrefs = loadDevicePrefs();
+        stub(navigator.mediaDevices, "enumerateDevices", realEnumerateDevices);
         stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
 
         localStorage.setItem("teleprompter-prefs", JSON.stringify({ speed: 45, fontSize: 64 }));
@@ -306,6 +509,65 @@ addEventListener("load", () => setTimeout(async () => {
         const banglaLarge = speech.getBoundingClientRect().height;
         ok("Bangla text renders at all text sizes", banglaSmall > 0 && banglaLarge > banglaSmall);
         setFont(48);
+        // Switch languages without loading, resetting or translating the user's script.
+        useText(long);
+        moveBy(-(startPos() - endPos()) / 2);
+        target.value = "60";
+        setFrame("9:16");
+        const savedScript = localStorage.getItem("teleprompter");
+        const savedPosition = position;
+        const savedSettings = [speed.value, fontSize, columnWidth, target.value, frameShape];
+        const chooseLanguage = value => {
+            languageSelect.value = value;
+            languageSelect.dispatchEvent(new Event("change"));
+        };
+        chooseLanguage("pt-BR");
+        ok("Portuguese UI and document language", document.documentElement.lang === "pt-BR"
+            && document.title === "Jm Teleprompter"
+            && $("welcome").querySelector("h1").textContent === "Adicione seu roteiro"
+            && $("editor-text").placeholder.startsWith("Cole ou digite")
+            && languageSelect.getAttribute("aria-label") === "Idioma"
+            && playButton.textContent.trim() === "Reproduzir");
+        ok("language change preserves script, settings and place", speech.textContent === long
+            && localStorage.getItem("teleprompter") === savedScript && position === savedPosition
+            && JSON.stringify(savedSettings) === JSON.stringify([speed.value, fontSize, columnWidth, target.value, frameShape]));
+        ok("Portuguese status, frame guide and current toast",
+            $("wpm").textContent.endsWith(" PPM") && $("time-left").textContent.startsWith("Restam ")
+            && /acima|abaixo|Cabe em/.test($("fit").textContent)
+            && document.querySelector('[data-action="frame"] .tip').textContent === "Guia de enquadramento: 9:16"
+            && $("toast-text").textContent === "Roteiro carregado");
+        await openFile(new File(["x"], "example.exe"));
+        ok("Portuguese file error preserves filename", $("toast-text").textContent
+            === "Não foi possível abrir example.exe: use um arquivo .txt, .md ou .json");
+        stub(navigator.mediaDevices, "getUserMedia", async () => {
+            throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+        });
+        await cameraOn();
+        ok("Portuguese camera permission error", $("toast-text").textContent.startsWith("Permita o acesso à câmera"));
+        stub(navigator.mediaDevices, "getUserMedia", realGetUserMedia);
+        await micOn();
+        ok("Portuguese active microphone label", micButton.textContent === "Desligar microfone");
+        chooseLanguage("en");
+        ok("English is restored without turning the microphone off", !!stream && micButton.textContent === "Microphone off"
+            && document.documentElement.lang === "en" && $("wpm").textContent.endsWith(" WPM"));
+        turnOff();
+        chooseLanguage("pt-BR");
+        openSharePanel();
+        ok("Portuguese share panel and links", $("share-title").textContent === "Compartilhar o Jm Teleprompter"
+            && decodeURIComponent(shareDialog.querySelector('[data-network="x"]').href).includes("Um teleprompter gratuito"));
+        stub(navigator, "clipboard", { writeText: async () => {} });
+        await copyLink();
+        ok("Portuguese copy confirmation", copyButton.textContent === "Copiado ✓");
+        shareDialog.close();
+        ok("language choice saved", localStorage.getItem("teleprompter-language") === "pt-BR");
+        setLanguage("unsupported");
+        ok("unknown language falls back to English", document.documentElement.lang === "en");
+        setLanguage(localStorage.getItem("teleprompter-language"));
+        ok("saved language restores", languageSelect.value === "pt-BR" && document.documentElement.lang === "pt-BR");
+        chooseLanguage("en");
+        ok("English choice is saved again", localStorage.getItem("teleprompter-language") === "en");
+        setFrame("off");
+
     } catch (error) {
         ok("no crash: " + error.message, false);
     }

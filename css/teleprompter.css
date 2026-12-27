@@ -123,6 +123,8 @@ body {
     width: min(560px, calc(100% - 80px));
     text-align: center;
 }
+#welcome img { display: block; margin: 0 auto; }
+#welcome .brand { margin: 8px 0 18px; color: var(--text); font-weight: 700; }
 #welcome h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); }
 #welcome p { margin: 12px 0; color: var(--muted); line-height: 1.45; }
 #welcome .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0; }
@@ -151,6 +153,24 @@ body {
 .github #share-button .tip { position: static; padding: 0; background: none; color: inherit; font: inherit; opacity: 1; visibility: visible; }
 /* at the top of the screen, so the tooltips open downwards and stay inside the right edge */
 .github .tip { top: calc(100% + 8px); bottom: auto; right: 0; left: auto; translate: none; }
+/* The longer Portuguese label needs the icon-only treatment on the narrowest screens.
+   Keep the translated label available to assistive technology. */
+@media (max-width: 350px) {
+    html[lang="pt-BR"] #welcome {
+        top: 110px; translate: -50% 0; width: calc(100% - 48px);
+        max-height: calc(100vh - 420px); overflow-y: auto;
+    }
+    html[lang="pt-BR"] .github #share-button { width: 40px; padding: 0; }
+    html[lang="pt-BR"] .github #share-button .tip {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+}
+@media (max-width: 400px) and (pointer: fine) {
+    html[lang="pt-BR"] .github:has(#install-button:not([hidden])) #share-button { width: 40px; padding: 0; }
+    html[lang="pt-BR"] .github:has(#install-button:not([hidden])) #share-button .tip {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+}
 .idle .github, body:has(#recording:not(:empty)) .github { display: none; }
 
 dialog.small { width: min(360px, calc(100% - 24px)); text-align: center; }
@@ -161,11 +181,15 @@ dialog a { color: var(--cue); }
 /* scanning a code only makes sense from another screen */
 @media (pointer: coarse) { .github #phone-button { display: none; } }
 
+/* Logo, then the clock beside it, in line with the top buttons */
+#brand { position: fixed; top: 14px; left: 16px; pointer-events: none; }
+.idle #brand { opacity: .5; }
+
 /* Clock: quiet in the corner. While the text moves only the time stays, dimmed. */
 #clock {
     position: fixed;
     top: 14px;
-    left: 16px;
+    left: 68px;
     display: flex;
     flex-direction: column;
     line-height: 1.25;
@@ -178,9 +202,22 @@ dialog a { color: var(--cue); }
 .idle #clock-date { visibility: hidden; }
 /* narrow screens: the top buttons take the whole first row */
 @media (max-width: 560px) {
-    #clock { top: 62px; }
+    #brand, #clock { top: 62px; }
     #recording { top: 108px; }
 }
+
+#mic-level { display: flex; align-items: flex-end; width: 6px; height: 28px; margin: 0 4px; overflow: hidden; border-radius: 3px; background: #363641; }
+#mic-level span { width: 100%; height: 100%; background: #3ecf6a; transform: scaleY(0); transform-origin: bottom; }
+#take-video { width: 100%; max-height: 60vh; border-radius: 12px; background: var(--black); }
+#take-video.sound-only { height: 64px; }
+#take .group { flex-wrap: wrap; }
+
+#logo { position: fixed; z-index: 1; cursor: grab; touch-action: none; border-radius: 4px; }
+#logo:hover, #logo:focus-visible { outline: 2px dashed var(--cue); outline-offset: 4px; }
+#logo:active { cursor: grabbing; }
+
+/* short screens: keep the welcome clear of the toolbar */
+@media (max-height: 560px) { #welcome img, #welcome .brand { display: none; } }
 
 /* Reading marker: look here, close to the camera */
 .cue {
@@ -240,7 +277,7 @@ button {
     cursor: pointer;
 }
 button:hover { background: #363641; }
-button:focus-visible, input:focus-visible, #format:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, #format:focus-visible, #devices select:focus-visible, #language:focus-visible { outline: 3px solid var(--cue); outline-offset: 2px; }
 
 /* Icon buttons. The name is read by screen readers and shown as a tooltip. */
 .dock button {
@@ -302,7 +339,7 @@ button:focus-visible .tip, a:focus-visible .tip { opacity: 1; visibility: visibl
 .dock button.on, .dock button[aria-pressed="true"] { background: rgb(255 194 71 / .16); color: var(--cue); }
 #record-button { color: #ff5a52; }
 body:has(#recording:not(:empty)) .dock #record-button { background: #d92d25; color: #fff; }
-#format {
+#format, #language {
     height: 40px;
     padding: 0 6px;
     border: 0;
@@ -313,7 +350,7 @@ body:has(#recording:not(:empty)) .dock #record-button { background: #d92d25; col
     font-size: 14px;
     cursor: pointer;
 }
-#format option { background: var(--key); color: var(--text); }
+#format option, #language option { background: var(--key); color: var(--text); }
 #save-video { color: var(--cue); padding: 8px; font-size: 14px; }
 .name { display: grid; place-items: center; width: 32px; color: var(--muted); }
 output { min-width: 2.2em; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -328,6 +365,21 @@ dialog {
     background: var(--dock);
     color: var(--text);
 }
+#devices { width: min(390px, calc(100% - 24px)); }
+#devices h2 { margin: 0; font-size: 20px; }
+#devices label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#devices select {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--key);
+    color: var(--text);
+    font: inherit;
+}
+#devices select:disabled { opacity: .5; }
 dialog::backdrop { background: rgb(0 0 0 / .75); }
 dialog form { display: flex; flex-direction: column; gap: 12px; }
 dialog .group { justify-content: flex-end; }

@@ -5,6 +5,35 @@ let stream = null;          // the live camera or microphone MediaStream
 let recorder = null;
 let waiting = false;        // Record was pressed, the countdown is still running
 let recordTimer, screenLock;
+let unsaved = false;        // there is a take that has not been saved or deleted
+let audioContext = null, levelTimer;
+const takeDialog = $("take"), takeVideo = $("take-video"), micLevel = $("mic-level");
+
+// a small bar that moves with your voice, so a dead microphone shows before the take
+function startMeter() {
+    if (!stream.getAudioTracks().length || !window.AudioContext) return;
+    audioContext = new AudioContext();
+    const analyser = audioContext.createAnalyser();
+    analyser.fftSize = 1024;
+    audioContext.createMediaStreamSource(stream).connect(analyser); // not to the speakers: no echo
+    audioContext.resume().catch(() => {});
+    const samples = new Float32Array(analyser.fftSize);
+    micLevel.hidden = false;
+    levelTimer = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        const loudness = Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+        const level = Math.min(1, loudness * 5);
+        micLevel.firstElementChild.style.transform = `scaleY(${level})`;
+        micLevel.setAttribute("aria-valuenow", Math.round(level * 100));
+    }, 100);
+}
+
+function stopMeter() {
+    clearInterval(levelTimer);
+    audioContext?.close().catch(() => {});
+    audioContext = null;
+    micLevel.hidden = true;
+}
 const devicesButton = $("devices-button"), devicesDialog = $("devices"),
     cameraDevice = $("camera-device"), micDevice = $("mic-device");
 let opening = false;
@@ -56,8 +85,8 @@ async function refreshDevices() {
     ]) {
         const devices = physicalDevices(listed, kind);
         row.hidden = !track || devices.length < 2;
-        select.replaceChildren(new Option("Default", ""), ...devices.map((d, i) =>
-            new Option(d.label || `${kind === "videoinput" ? "Camera" : "Microphone"} ${i + 1}`, d.deviceId)));
+        select.replaceChildren(new Option(t("Default"), ""), ...devices.map((d, i) =>
+            new Option(d.label || `${t(kind === "videoinput" ? "Camera" : "Microphone")} ${i + 1}`, d.deviceId)));
         const settings = track?.getSettings?.() || {};
         // A default alias can identify its physical input by group instead.
         select.value = devices.find(d => d.deviceId === settings.deviceId)?.deviceId
@@ -171,6 +200,7 @@ async function turnOn(constraints) {
     stream.getTracks().forEach(track => track.onended = () => turnOff());
     listFormats(constraints.video ? "video" : "audio");
     recordButton.hidden = false;
+    startMeter();
 }
 
 function setOpening(value) {
@@ -190,13 +220,14 @@ async function cameraOn(prefs = devicePrefs) {
         document.body.classList.add("filming");
         setButton(cameraButton, "camera-off", "Camera off");
         cameraButton.classList.add("on");
+        showOverlayTools();
         await refreshDevices();
         if (silent) toast("No microphone found — video will have no sound");
     } catch (error) {
         turnOff();
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"
-            : `Could not start the camera: ${error.message}`);
+            : "Could not start the camera: {reason}", null, { reason: error.message });
     } finally { setOpening(false); }
 }
 
@@ -212,12 +243,13 @@ async function micOn(prefs = devicePrefs) {
         turnOff();
         toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
             : error.name === "NotFoundError" ? "No microphone found"
-            : `Could not start the microphone: ${error.message}`);
+            : "Could not start the microphone: {reason}", null, { reason: error.message });
     } finally { setOpening(false); }
 }
 
 function turnOff(keepDeviceDialog = false) {
-    stopRecording(); // the recording so far is saved, not thrown away
+    stopRecording(); // the recording so far is kept, not thrown away
+    stopMeter();
     stream?.getTracks().forEach(track => track.stop());
     stream = preview.srcObject = null;
     document.body.classList.remove("filming");
@@ -226,27 +258,103 @@ function turnOff(keepDeviceDialog = false) {
     cameraButton.classList.remove("on");
     micButton.classList.remove("on");
     recordButton.hidden = true;
+    showOverlayTools();
     hideDevices(keepDeviceDialog);
 }
 
 const filming = () => !!stream?.getVideoTracks().length;
 
-// shortcut: the recording is held in memory until you stop; write it to disk in pieces if long takes crash phones
+const CHUNK_DB = "teleprompter-recordings", CHUNK_STORE = "chunks";
+
+function openChunkStore() {
+    if (!window.indexedDB) return Promise.resolve(null);
+    return new Promise(resolve => {
+        try {
+            const req = indexedDB.open(CHUNK_DB, 1);
+            req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains(CHUNK_STORE)) {
+                    req.result.createObjectStore(CHUNK_STORE, { keyPath: ["takeId", "seq"] });
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch {
+            resolve(null);
+        }
+    });
+}
+
+function putChunk(db, takeId, seq, data) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(CHUNK_STORE, "readwrite");
+        tx.objectStore(CHUNK_STORE).put({ takeId, seq, data });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+    });
+}
+
+function takeChunks(db, takeId) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(CHUNK_STORE, "readwrite");
+        const store = tx.objectStore(CHUNK_STORE);
+        const range = IDBKeyRange.bound([takeId, 0], [takeId, Infinity]);
+        const getReq = store.getAll(range);
+        store.delete(range);
+        tx.oncomplete = () => resolve(getReq.result.map(item => item.data));
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+    });
+}
+
+// Store each chunk in IndexedDB as it arrives so long takes do not fill JS memory; fall back to memory if unavailable.
 function beginRecording() {
     waiting = false;
     const type = formatSelect.value;
     const parts = [];
+    const takeId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const dbReady = openChunkStore();
+    let seq = 0, firstType = "", useMemory = false;
+    let pending = Promise.resolve();
     let seconds = 0;
+
+    const queueChunk = chunk => {
+        if (!firstType && chunk.type) firstType = chunk.type;
+        if (useMemory) { parts.push(chunk); return; }
+        const id = seq++;
+        pending = pending.then(async () => {
+            const db = await dbReady;
+            if (!db || useMemory) { useMemory = true; parts.push(chunk); return; }
+            await putChunk(db, takeId, id, chunk);
+        }).catch(() => {
+            useMemory = true;
+            parts.push(chunk);
+        });
+    };
+
     try {
-        recorder = new MediaRecorder(stream, type ? { mimeType: type } : {});
-        recorder.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
-        recorder.onstop = () => save(new Blob(parts, { type: recorder?.mimeType || parts[0]?.type || type }));
+        recorder = new MediaRecorder(composeStream(stream), type ? { mimeType: type } : {});
+        const mimeType = recorder.mimeType || type;
+        recorder.ondataavailable = e => { if (e.data.size) queueChunk(e.data); };
+        recorder.onstop = async () => {
+            await pending;
+            const db = await dbReady;
+            let saved = [];
+            if (db && seq > 0) {
+                try { saved = await takeChunks(db, takeId); } catch {}
+                db.close();
+            }
+            const all = saved.concat(parts);
+            save(new Blob(all, { type: mimeType || firstType || all[0]?.type || type }));
+        };
         recorder.start(1000);
     } catch (error) {
+        dbReady.then(db => db?.close());
         recorder = null;
+        stopCompose();
         syncDeviceControls();
         setButton(recordButton, "record", "Record");
-        return toast(`Could not record: ${error.message}`);
+        return toast("Could not record: {reason}", null, { reason: error.message });
     }
     formatSelect.disabled = true;
     syncDeviceControls();
@@ -277,6 +385,7 @@ function save(recording) {
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
     screenLock = recorder = null;
+    stopCompose();
     syncDeviceControls();
     setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
@@ -286,10 +395,36 @@ function save(recording) {
     URL.revokeObjectURL(saveLink.href);
     saveLink.href = URL.createObjectURL(recording);
     saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${extensionFor(recording.type)}`;
-    saveLink.textContent = `Save ${kind}`;
-    saveLink.hidden = false; // stays, in case the automatic download is blocked
+    setText(saveLink, kind === "audio" ? "Save audio" : "Save video");
+    saveLink.hidden = false; // stays in the toolbar until the take is deleted
+    unsaved = true;
+    takeVideo.src = saveLink.href;
+    takeVideo.classList.toggle("sound-only", kind === "audio");
+    review();
+}
+
+// watch the last take, then keep it or delete it
+function review() {
+    pause();
+    $("take-again").hidden = !stream;
+    if (!takeDialog.open) takeDialog.showModal();
+}
+
+function saveTake() {
     saveLink.click();
-    toast(`${kind === "audio" ? "Audio" : "Video"} saved to your downloads`);
+    unsaved = false;
+    takeDialog.close();
+    toast("Saved to your downloads");
+}
+
+function deleteTake() {
+    URL.revokeObjectURL(saveLink.href);
+    saveLink.removeAttribute("href");
+    saveLink.hidden = true;
+    takeVideo.removeAttribute("src");
+    takeVideo.load();
+    unsaved = false;
+    takeDialog.close();
 }
 
 // Record: countdown from the top, then record and scroll together.
@@ -297,6 +432,7 @@ function record() {
     if (opening) return;
     if (recorder) { pause(); stopRecording(); return; }
     if (waiting) { pause(); return; }
+    if (unsaved) return review(); // a new take would replace one you have not kept
     if (!ready) return toast("Add your script first");
     if (playing) return beginRecording();
     waiting = true;
@@ -312,14 +448,20 @@ addEventListener("scrollstop", () => {
     syncDeviceControls();
     setButton(recordButton, "record", "Record");
 });
-addEventListener("beforeunload", e => { if (recorder) e.preventDefault(); });
+addEventListener("beforeunload", e => { if (recorder || unsaved) e.preventDefault(); });
 
 cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
 recordButton.addEventListener("click", record);
+saveLink.addEventListener("click", () => unsaved = false);
+$("take-save").addEventListener("click", saveTake);
+$("take-again").addEventListener("click", () => { deleteTake(); record(); });
+takeDialog.addEventListener("close", () => takeVideo.pause());
 devicesButton.addEventListener("click", () => {
     if (!devicesButton.disabled && !devicesButton.hidden) devicesDialog.showModal();
 });
 cameraDevice.addEventListener("change", () => changeDevice("video", cameraDevice));
 micDevice.addEventListener("change", () => changeDevice("audio", micDevice));
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+// the device names in the list are built here, so they are rebuilt when the language changes
+addEventListener("languagechange", () => { if (stream) refreshDevices(); });

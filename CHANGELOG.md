@@ -4,6 +4,16 @@
 
 - Choose among cameras and microphones after turning them on, with remembered choices and fallback to default inputs (#37)
 
+- Bangla sample script (`data/script.bn.json`) and local Noto Sans Bengali font
+- Save recording chunks in IndexedDB as they arrive so long takes use less memory
+- English and Brazilian Portuguese interface with a remembered language choice (#6)
+- Choose among cameras and microphones after turning them on, with remembered choices and fallback to default inputs (#37)
+- Save recording chunks in IndexedDB as they arrive so long takes use less memory
+- Bangla sample script (`data/script.bn.json`) and local Noto Sans Bengali font
+- The app is now called Jm Teleprompter, with a new logo
+- Optional subtitles and a draggable logo in recorded videos
+- A microphone level meter, and a player to watch each take before you save or delete it
+- Install the hosted app on supported phones and computers; the teleprompter and its fonts open offline after one successful visit (#8)
 - Your local time and date in the top left corner
 - Top bar buttons to open the page on a phone, watch the demo, send feedback and install it as an app; Fork moved to the keyboard shortcuts window
 - The font ships with the page, so it paints at once and makes no request to Google (#7)

@@ -222,29 +222,29 @@ addEventListener("load", () => setTimeout(async () => {
 
         useText(long);
         await cameraOn();
-        ok("subtitle and logo buttons appear with the camera", !subtitleButton.hidden && !logoButton.hidden);
-        ok("subtitle is the line at the arrows", currentLine() && long.startsWith(currentLine().slice(0, 20)));
-        const firstTop = speechLines()[0].top;
-        moveBy(-(speechLines()[3].top - firstTop));
-        ok("subtitle follows the scroll", currentLine() === speechLines()[3].text);
-        subtitleButton.click(); ok("subtitles switch on", subtitles && subtitleButton.getAttribute("aria-pressed") === "true");
-        logoImage.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#f00"/></svg>');
-        await logoImage.decode(); await sleep(100);
-        ok("logo shows over the picture", !logoImage.hidden && logoButton.textContent === "Remove logo");
-        moveLogo(-5, 5); ok("logo stays inside the picture", logoPlace.x === 0 && logoPlace.y === 1);
+        ok("subtitle and logo buttons appear with the camera", !overlay.subtitleButton.hidden && !overlay.logoButton.hidden);
+        ok("subtitle is the line at the arrows", overlay.currentLine() && long.startsWith(overlay.currentLine().slice(0, 20)));
+        const firstTop = overlay.speechLines()[0].top;
+        moveBy(-(overlay.speechLines()[3].top - firstTop));
+        ok("subtitle follows the scroll", overlay.currentLine() === overlay.speechLines()[3].text);
+        overlay.subtitleButton.click(); ok("subtitles switch on", overlay.subtitles && overlay.subtitleButton.getAttribute("aria-pressed") === "true");
+        overlay.logoImage.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#f00"/></svg>');
+        await overlay.logoImage.decode(); await sleep(100);
+        ok("logo shows over the picture", !overlay.logoImage.hidden && overlay.logoButton.textContent === "Remove logo");
+        overlay.moveLogo(-5, 5); ok("logo stays inside the picture", overlay.logoPlace.x === 0 && overlay.logoPlace.y === 1);
         const speedBefore = speed.value;
-        logoImage.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true }));
-        ok("arrow keys move the logo, not the speed", logoPlace.y < 1 && speed.value === speedBefore);
+        overlay.logoImage.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true }));
+        ok("arrow keys move the logo, not the speed", overlay.logoPlace.y < 1 && speed.value === speedBefore);
         restart(); record(); await sleep(4500);
-        const spot = logoRect(composer?.canvas.width, composer?.canvas.height);
-        const pixel = composer?.canvas.getContext("2d").getImageData(spot.x + spot.w / 2, spot.y + spot.h / 2, 1, 1).data;
+        const spot = overlay.logoRect(overlay.composer?.canvas.width, overlay.composer?.canvas.height);
+        const pixel = overlay.composer?.canvas.getContext("2d").getImageData(spot.x + spot.w / 2, spot.y + spot.h / 2, 1, 1).data;
         ok("logo is drawn into the recorded picture", recorder?.state === "recording" && pixel[0] > 200 && pixel[1] < 60);
         record(); await sleep(1500);
-        ok("a take with subtitles and logo is saved", !composer && saveLink.href.startsWith("blob:") && $("take").open);
+        ok("a take with subtitles and logo is saved", !overlay.composer && saveLink.href.startsWith("blob:") && $("take").open);
         ok("the microphone keeps working after the take", stream.getAudioTracks()[0].readyState === "live");
-        deleteTake(); logoButton.click(); subtitleButton.click();
-        ok("logo and subtitles can be removed", logoImage.hidden && !subtitles && !localStorage.getItem("teleprompter-logo"));
-        turnOff(); ok("their buttons hide with the camera", subtitleButton.hidden && logoButton.hidden);
+        deleteTake(); overlay.logoButton.click(); overlay.subtitleButton.click();
+        ok("logo and subtitles can be removed", overlay.logoImage.hidden && !overlay.subtitles && !localStorage.getItem("teleprompter-logo"));
+        turnOff(); ok("their buttons hide with the camera", overlay.subtitleButton.hidden && overlay.logoButton.hidden);
 
         const realGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         stub(navigator.mediaDevices, "getUserMedia", async constraints => {

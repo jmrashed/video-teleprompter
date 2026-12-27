@@ -109,6 +109,7 @@ const missingDevice = error => ["NotFoundError", "OverconstrainedError"].include
 
 // Try the remembered device exactly, but fall back if it is gone. Keep the
 // other input's choice when enumeration can tell which device disappeared.
+// Returns true if it had to open the camera without sound.
 async function openPreferred(video, preferences) {
     const prefs = { ...preferences };
     let error;

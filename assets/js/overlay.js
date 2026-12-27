@@ -4,7 +4,7 @@ const logoImage = $("logo"), logoButton = $("logo-button"), logoInput = $("logo-
 let subtitles = false;
 let logoPlace = { x: 1, y: .2 };   // 0 is the left or top edge of the picture, 1 the right or bottom
 let composer = null;               // the canvas being recorded, while there is something to draw on it
-let lineCache = { key: "", lines: [] };
+let lineCache = { lines: [] };
 
 try {
     subtitles = localStorage.getItem("teleprompter-subtitles") === "on";
@@ -15,20 +15,21 @@ try {
     }
 } catch {} // storage blocked or damaged: start without them
 
-// the words of each line as they are wrapped on screen
+// The words of each line as they are wrapped on screen. Called for every recorded frame,
+// so the lines are measured again only when the text, its size or its width changes.
 function speechLines() {
-    const key = [speech.textContent, fontSize, speech.offsetWidth].join("|");
-    if (key === lineCache.key) return lineCache.lines;
-    const lines = [], node = speech.firstChild, range = document.createRange();
-    for (const word of node?.textContent.matchAll(/\S+/g) || []) {
+    const node = speech.firstChild, text = node?.data || "", width = speech.offsetWidth;
+    if (text === lineCache.text && fontSize === lineCache.fontSize && width === lineCache.width) return lineCache.lines;
+    const lines = [], range = document.createRange(), speechTop = speech.getBoundingClientRect().top;
+    for (const word of text.matchAll(/\S+/g)) {
         range.setStart(node, word.index);
         range.setEnd(node, word.index + word[0].length);
-        const top = range.getBoundingClientRect().top - speech.getBoundingClientRect().top;
+        const top = range.getBoundingClientRect().top - speechTop;
         const last = lines[lines.length - 1];
         if (last && Math.abs(top - last.top) < fontSize / 2) last.text += " " + word[0];
         else lines.push({ top, text: word[0] });
     }
-    lineCache = { key, lines };
+    lineCache = { text, fontSize, width, lines };
     return lines;
 }
 
@@ -36,7 +37,7 @@ function speechLines() {
 function currentLine() {
     const lines = speechLines();
     const travelled = startPos() - position + fontSize * .8;
-    return lines.filter(line => line.top - lines[0].top <= travelled).pop()?.text || "";
+    return lines.findLast(line => line.top - lines[0].top <= travelled)?.text || "";
 }
 
 // where the picture sits on screen (it is fitted inside the window)

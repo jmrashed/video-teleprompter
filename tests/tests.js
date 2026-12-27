@@ -236,6 +236,21 @@ addEventListener("load", () => setTimeout(async () => {
         ok("a camera of another shape gets black bars, not stretched", barPixel[0] + barPixel[1] + barPixel[2] === 0 && barPixel[3] === 255);
         turnOff();
 
+        const nav = document.querySelector(".github");
+        toast("Script loaded", () => {});
+        const undoBox = $("undo-button").getBoundingClientRect();
+        nav.style.cssText = `top:${undoBox.top}px;left:${undoBox.left}px;right:auto`;
+        ok("the top buttons cannot cover Undo",
+            document.elementFromPoint(undoBox.left + 5, undoBox.top + 5) === $("undo-button"));
+        nav.style.cssText = "";
+
+        openEditor(); $("editor-text").value = "typed, then Escape";
+        $("editor").close(); await sleep(100); openEditor();
+        ok("Escape keeps the typed text", $("editor-text").value === "typed, then Escape");
+        $("editor").close("cancel"); await sleep(100); openEditor();
+        ok("Cancel discards it", $("editor-text").value === speech.textContent);
+        $("editor").close("cancel"); await sleep(100);
+
         const links = [...document.querySelectorAll("[data-network]")];
         $("share-button").click();
         ok("share opens the share panel", $("share").open);

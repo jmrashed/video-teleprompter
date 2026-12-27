@@ -1,0 +1,1 @@
+- Fix: the Undo button is no longer hidden behind the top buttons on narrow screens, and Escape in the script editor keeps what you typed

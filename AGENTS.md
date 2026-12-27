@@ -23,6 +23,18 @@ no dependencies. The page must keep working when `index.html` is opened by doubl
 - Add a check to `tests/tests.js` when you fix a bug or add behaviour.
 - One change per pull request. Do not merge or force-push; a person reviews and merges.
 
+## Keep the contributors list current
+
+Whenever you commit, open a pull request or merge one, check that everyone who wrote code is in the table
+under **Contributors** in [README.md](README.md), and add any missing person in the same change:
+
+```
+gh api repos/jmrashed/video-teleprompter/contributors --jq '.[] | select(.type == "User") | .login'
+gh pr list --state merged --limit 100 --json author --jq '.[].author.login'
+```
+
+List people only, never bots or AI tools.
+
 ## Disclose your work
 
 This project tracks how much of its work AI agents do. See [docs/AI_CONTRIBUTIONS.md](docs/AI_CONTRIBUTIONS.md).
@@ -34,7 +46,8 @@ This project tracks how much of its work AI agents do. See [docs/AI_CONTRIBUTION
    ```
 
    For example `Assisted-by: Claude Code (claude-opus-5-5)` or `Assisted-by: Codex (gpt-5-codex)`.
-   Keep any `Co-authored-by:` line your tool adds.
+   Do not add a `Co-authored-by:` line for yourself or any AI tool, even if your tool does so by default:
+   GitHub then lists the tool as a contributor. `Assisted-by:` is the disclosure.
 2. When you open or fill in a pull request, keep the **AI involvement** section of the template.
    Tick **Agent** if you wrote most of the change, otherwise **Assisted**, and fill in **Agent and model**.
    Never tick **None**.

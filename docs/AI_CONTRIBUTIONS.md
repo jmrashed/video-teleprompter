@@ -32,7 +32,7 @@ If you are unsure, pick the higher level.
    Closes #14
    ```
 
-   The `Co-authored-by:` lines some tools add by themselves are fine too. Keep them.
+   Remove any `Co-authored-by:` line that names an AI tool, or GitHub lists the tool as a contributor.
 3. **Agents read the rules themselves.** [AGENTS.md](../AGENTS.md) tells coding agents to add the trailer
    and tick the box. Most agents read it automatically; [CLAUDE.md](../CLAUDE.md) and [GEMINI.md](../GEMINI.md)
    point Claude Code and Gemini CLI to it.

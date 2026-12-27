@@ -191,6 +191,7 @@ Thanks to everyone who has helped build this:
   </tr>
   <tr>
     <td align="center"><a href="https://github.com/042AditiGupta"><img src="https://github.com/042AditiGupta.png?size=80" width="80" alt=""><br><sub>042AditiGupta</sub></a></td>
+    <td align="center"><a href="https://github.com/trydavidqix"><img src="https://github.com/trydavidqix.png?size=80" width="80" alt=""><br><sub>trydavidqix</sub></a></td>
   </tr>
 </table>
 

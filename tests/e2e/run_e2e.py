@@ -198,7 +198,7 @@ def floating_window(tab, url):
     page.evaluate("pause(); document.getElementById('share').close()")
 
     page.evaluate("restart(); run()")
-    notes = tab.while_minimised(5)
+    notes = tab.while_minimised(9)
     context, page = tab.context, tab.page
     ok("the tab really is hidden", len(notes) >= 2)
     speed = page.evaluate("+speed.value")
@@ -218,7 +218,7 @@ def floating_window(tab, url):
     }""")
     page.click("#record-button")
     page.wait_for_function("recorder && recorder.state === 'recording'", timeout=8000)
-    notes = tab.while_minimised(6)
+    notes = tab.while_minimised(9)
     context, page = tab.context, tab.page
     rate = per_second(notes, "draws")
     ok(f"a subtitled recording keeps its frame rate while hidden ({rate:.0f} a second)", rate > 20)

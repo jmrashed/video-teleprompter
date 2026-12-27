@@ -308,6 +308,30 @@ function takeChunks(db, takeId) {
     });
 }
 
+// Drop takes left behind by a closed or crashed tab. Take ids start with the time they began;
+// the day's margin protects a take that is still being recorded in another tab.
+async function dropOldChunks(now = Date.now()) {
+    const db = await openChunkStore();
+    if (!db) return;
+    await new Promise(resolve => {
+        const tx = db.transaction(CHUNK_STORE, "readwrite");
+        tx.objectStore(CHUNK_STORE).delete(IDBKeyRange.upperBound([String(now - 24 * 60 * 60 * 1000)]));
+        tx.oncomplete = tx.onabort = resolve;
+    });
+    db.close();
+}
+
+// The browser drops a wake lock whenever the tab is hidden, so this is asked again on return.
+function holdScreen() {
+    navigator.wakeLock?.request("screen")
+        .then(lock => {
+            if (!recorder) return lock.release(); // stopped before the lock arrived
+            screenLock?.release().catch(() => {});
+            screenLock = lock;
+        })
+        .catch(() => {});
+}
+
 // Store each chunk in IndexedDB as it arrives so long takes do not fill JS memory; fall back to memory if unavailable.
 function beginRecording() {
     waiting = false;
@@ -340,13 +364,13 @@ function beginRecording() {
         recorder.onstop = async () => {
             await pending;
             const db = await dbReady;
-            let saved = [];
+            let saved = [], lost = false;
             if (db && seq > 0) {
-                try { saved = await takeChunks(db, takeId); } catch {}
+                try { saved = await takeChunks(db, takeId); } catch { lost = true; }
                 db.close();
             }
             const all = saved.concat(parts);
-            save(new Blob(all, { type: mimeType || firstType || all[0]?.type || type }));
+            save(new Blob(all, { type: mimeType || firstType || all[0]?.type || type }), lost);
         };
         recorder.start(1000);
     } catch (error) {
@@ -363,9 +387,7 @@ function beginRecording() {
     const show = () => $("recording").textContent = `● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     show();
     recordTimer = setInterval(() => { seconds++; show(); }, 1000);
-    navigator.wakeLock?.request("screen")
-        .then(lock => recorder ? screenLock = lock : lock.release()) // stopped before the lock arrived
-        .catch(() => {});
+    holdScreen();
 }
 
 function stopRecording() {
@@ -381,7 +403,8 @@ function recordingTimestamp(date) {
     return `${day}T${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}`;
 }
 
-function save(recording) {
+// lost: part of the take could not be read back from browser storage
+function save(recording, lost = false) {
     clearInterval(recordTimer);
     $("recording").textContent = "";
     screenLock?.release().catch(() => {});
@@ -390,7 +413,8 @@ function save(recording) {
     syncDeviceControls();
     setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
-    if (!recording.size) return toast("Nothing was recorded");
+    if (!recording.size) return toast(lost ? "The recording could not be read from browser storage" : "Nothing was recorded");
+    $("take-warning").hidden = !lost; // in the dialog: a toast would sit behind it
 
     const kind = recording.type.startsWith("audio/") ? "audio" : "video";
     URL.revokeObjectURL(saveLink.href);
@@ -449,6 +473,7 @@ addEventListener("scrollstop", () => {
     syncDeviceControls();
     setButton(recordButton, "record", "Record");
 });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && recorder) holdScreen(); });
 addEventListener("beforeunload", e => { if (recorder || unsaved) e.preventDefault(); });
 
 cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
@@ -466,3 +491,4 @@ micDevice.addEventListener("change", () => changeDevice("audio", micDevice));
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 // the device names in the list are built here, so they are rebuilt when the language changes
 addEventListener("languagechange", () => { if (stream) refreshDevices(); });
+dropOldChunks().catch(() => {});

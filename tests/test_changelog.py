@@ -31,6 +31,16 @@ class Changelog(unittest.TestCase):
         self.assertTrue(has_entry(files, "ann", self.root))
         self.assertFalse(has_entry(files, "bob", self.root))
 
+    def test_release_refuses_text_it_would_drop(self):
+        log = self.root / "CHANGELOG.md"
+        log.write_text("## Unreleased\n", encoding="utf-8")
+        path = add("First line", "ann", "feat/x", self.root)
+        path.write_text("- First line\n  wrapped\n* star\n", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            release("2.0.0", self.root)
+        self.assertEqual(log.read_text(encoding="utf-8"), "## Unreleased\n")
+        self.assertTrue(path.exists())
+
     def test_which_titles_need_an_entry(self):
         for title in ("feat: a", "fix(recorder): a", "chore!: a"):
             self.assertTrue(NEEDS_ENTRY.match(title), title)

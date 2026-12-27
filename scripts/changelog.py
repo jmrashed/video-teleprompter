@@ -44,6 +44,18 @@ def has_entry(files, user, root=ROOT):
                for name in files)
 
 
+def stray_lines(path):
+    """Lines a release would drop: every non-blank line must be its own '- ' bullet."""
+    return [line for line in path.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not re.match(r"- \S", line)]
+
+
+def reject_stray_lines(paths):
+    bad = [f"  {path.parent.name}/{path.name}: {line.strip()}" for path in paths for line in stray_lines(path)]
+    if bad:
+        sys.exit("Start every changelog line with '- ' and keep each entry on one line:\n" + "\n".join(bad))
+
+
 def release(version, root=ROOT):
     """Move the Unreleased lines and every fragment under a new version heading."""
     changelog = root / "CHANGELOG.md"
@@ -52,6 +64,7 @@ def release(version, root=ROOT):
         sys.exit("CHANGELOG.md has no '## Unreleased' heading.")
     pending, mark, older = rest.partition("\n## ")
     fragments = sorted((root / "changelog.d").glob("*/*.md"))
+    reject_stray_lines(fragments)  # before anything is written or deleted
     lines = [f"{line.rstrip()} (@{path.parent.name})"
              for path in fragments for line in path.read_text(encoding="utf-8").splitlines()
              if line.startswith("- ")]
@@ -98,6 +111,8 @@ def main():
         files = run(*diff, f"{base}...HEAD").splitlines()
         if args.message_file:
             files += run(*diff, "--cached").splitlines()
+        reject_stray_lines([ROOT / name for name in files
+                            if re.fullmatch(r"changelog\.d/[^/]+/[^/]+\.md", name) and (ROOT / name).is_file()])
         if not has_entry(files, user):
             sys.exit(f"No changelog entry in changelog.d/{user}/. Run:\n"
                      '  python scripts/changelog.py add "What people using the app will notice"\n'

@@ -1,0 +1,14 @@
+name: Cache version
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          BASE: ${{ github.base_ref }}
+        run: python3 scripts/check_sw_version.py "origin/$BASE"

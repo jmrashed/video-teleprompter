@@ -132,7 +132,13 @@ class Overlay {
     }
 
     drawFrame(context, { width, height }) {
-        context.drawImage(preview, 0, 0, width, height);
+        // the camera can change shape mid-take (a turned phone): keep its proportions, with black bars
+        const sourceWidth = preview.videoWidth || width, sourceHeight = preview.videoHeight || height;
+        const scale = Math.min(width / sourceWidth, height / sourceHeight);
+        const w = sourceWidth * scale, h = sourceHeight * scale;
+        context.fillStyle = "#000";
+        context.fillRect(0, 0, width, height);
+        context.drawImage(preview, (width - w) / 2, (height - h) / 2, w, h);
         if (this.logoImage.getAttribute("src") && this.logoImage.complete) {
             const r = this.logoRect(width, height);
             context.drawImage(this.logoImage, r.x, r.y, r.w, r.h);

@@ -83,6 +83,7 @@ body {
     display: none;
 }
 .filming #preview { display: block; }
+.sharing #preview { transform: none; } /* a mirrored screen could not be read */
 .filming #speech { text-shadow: 0 2px 8px #000, 0 0 2px #000; }
 #recording {
     position: fixed;

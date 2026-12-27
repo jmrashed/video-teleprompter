@@ -146,6 +146,12 @@ In Chrome or Edge on a computer, **Floating script** opens your script in a smal
 top of other tabs and apps. Share a tab or a window in Zoom or Meet and read from it. If you share your
 **entire screen**, the floating window is in the picture too.
 
+## Record your screen
+
+Press **Share screen**, pick a tab, window or screen, then press **Record**. The video holds the screen
+and your microphone, without the sound of the shared tab, subtitles or logo. In Chrome and Edge the
+floating script opens so you can read while you present.
+
 ## Project layout
 
 | Path | What it holds |

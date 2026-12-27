@@ -76,7 +76,7 @@ function hideDevices(keepDialog = false) {
 
 async function refreshDevices() {
     const active = stream;
-    if (!active) return hideDevices();
+    if (!active || sharing()) return hideDevices(); // a shared screen has no device to choose
     const listed = await currentDevices();
     if (active !== stream) return;
     for (const [kind, select, row, track] of [
@@ -206,7 +206,7 @@ async function turnOn(constraints) {
 
 function setOpening(value) {
     opening = value;
-    cameraButton.disabled = micButton.disabled = recordButton.disabled = value;
+    cameraButton.disabled = micButton.disabled = recordButton.disabled = screenButton.disabled = value;
     syncDeviceControls();
 }
 
@@ -248,12 +248,59 @@ async function micOn(prefs = devicePrefs) {
     } finally { setOpening(false); }
 }
 
+const screenButton = $("screen-button");
+const sharing = () => document.body.classList.contains("sharing");
+
+// Record a tab, window or screen, with your voice from the microphone.
+async function screenOn() {
+    if (opening) return;
+    setOpening(true);
+    let screen;
+    try {
+        // asked first, while the click still counts as the user's own action
+        screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+        turnOff();
+        const voice = await navigator.mediaDevices.getUserMedia(mediaConstraints(false, devicePrefs)).catch(error => {
+            if (!missingDevice(error) || !devicePrefs.audio) throw error;
+            return navigator.mediaDevices.getUserMedia(mediaConstraints(false, { audio: "" })); // the remembered one is gone
+        });
+        const [picture] = screen.getVideoTracks();
+        if (picture.readyState === "ended") return voice.getTracks().forEach(track => track.stop());
+        stream = new MediaStream([picture, ...voice.getAudioTracks()]);
+        stream.getTracks().forEach(track => track.onended = () => turnOff()); // the browser's own Stop sharing
+        listFormats("video");
+        recordButton.hidden = false;
+        startMeter();
+        preview.srcObject = stream;
+        preview.onresize = () => $("frame").style.setProperty("--video", preview.videoWidth / preview.videoHeight || 16 / 9);
+        document.body.classList.add("filming", "sharing");
+        setButton(screenButton, "screen-off", "Stop sharing");
+        screenButton.classList.add("on");
+        overlay.showTools();
+        if (picture.getSettings().displaySurface === "monitor") {
+            toast("The floating script will be in the video when you share the entire screen.");
+        }
+    } catch (error) {
+        if (!screen) { // nothing was picked: leave things as they were
+            if (error.name !== "NotAllowedError") toast("Could not share the screen: {reason}", null, { reason: error.message });
+            return;
+        }
+        screen.getTracks().forEach(track => track.stop());
+        turnOff();
+        toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
+            : error.name === "NotFoundError" ? "No microphone found"
+            : "Could not start the microphone: {reason}", null, { reason: error.message });
+    } finally { setOpening(false); }
+}
+
 function turnOff(keepDeviceDialog = false) {
     stopRecording(); // the recording so far is kept, not thrown away
     stopMeter();
     stream?.getTracks().forEach(track => track.stop());
     stream = preview.srcObject = null;
-    document.body.classList.remove("filming");
+    document.body.classList.remove("filming", "sharing");
+    setButton(screenButton, "screen", "Share screen");
+    screenButton.classList.remove("on");
     setButton(cameraButton, "camera", "Camera");
     setButton(micButton, "mic", "Microphone");
     cameraButton.classList.remove("on");
@@ -459,6 +506,8 @@ function record() {
     if (waiting) { pause(); return; }
     if (unsaved) return review(); // a new take would replace one you have not kept
     if (!ready) return toast("Add your script first");
+    // you will be looking at what you share, so put the script on top of it
+    if (sharing() && !popout.window && !popout.button.hidden) popout.open().catch(() => {});
     if (playing) return beginRecording();
     waiting = true;
     syncDeviceControls();
@@ -476,7 +525,8 @@ addEventListener("scrollstop", () => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && recorder) holdScreen(); });
 addEventListener("beforeunload", e => { if (recorder || unsaved) e.preventDefault(); });
 
-cameraButton.addEventListener("click", () => filming() ? turnOff() : cameraOn());
+cameraButton.addEventListener("click", () => filming() && !sharing() ? turnOff() : cameraOn());
+screenButton.addEventListener("click", () => sharing() ? turnOff() : screenOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
 recordButton.addEventListener("click", record);
 saveLink.addEventListener("click", () => unsaved = false);
@@ -491,4 +541,5 @@ micDevice.addEventListener("change", () => changeDevice("audio", micDevice));
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 // the device names in the list are built here, so they are rebuilt when the language changes
 addEventListener("languagechange", () => { if (stream) refreshDevices(); });
+screenButton.hidden = cameraButton.hidden || !navigator.mediaDevices?.getDisplayMedia;
 dropOldChunks().catch(() => {});

@@ -145,23 +145,27 @@ voice recordings as M4A, WebM or OGG, depending on the browser. Reports from oth
 | Path | What it holds |
 |---|---|
 | `index.html` | Buttons and page layout |
-| `assets/css/teleprompter.css` | Colours, fonts, sizes |
+| `sw.js`, `manifest.webmanifest` | Offline use and installing as an app |
+| `assets/css/` | Colours, fonts, sizes |
 | `assets/js/teleprompter.js` | Scrolling, controls, loading scripts |
 | `assets/js/recorder.js` | Camera preview and video recording |
+| `assets/js/overlay.js` | Subtitles and logo in recorded videos |
 | `assets/js/share.js` | Share button and share panel |
-| `data/script.json` | Default speech and settings |
-| `tests/` | Browser tests and report checks |
-| `scripts/ai_report.py` | Report of how much work AI agents did |
+| `assets/js/i18n.js` | English and Brazilian Portuguese text |
+| `assets/js/extras.js` | Top bar buttons and the clock |
+| `assets/icons/`, `assets/media/` | App icons and the demo video |
+| `data/` | Default and Bangla sample scripts |
+| `tests/` | Browser, changelog and report checks |
+| `scripts/` | Changelog entries and the AI report |
+| `changelog.d/` | [Changelog entries](changelog.d/README.md) waiting for a release |
 
 ## Roadmap
 
 | When | Plan |
 |---|---|
-| Now | [Local font](https://github.com/jmrashed/video-teleprompter/issues/7); test on [iPhone](https://github.com/jmrashed/video-teleprompter/issues/1), [Firefox and Android](https://github.com/jmrashed/video-teleprompter/issues/2) |
-| Next | [Words per minute](https://github.com/jmrashed/video-teleprompter/issues/5); [Bangla](https://github.com/jmrashed/video-teleprompter/issues/3) |
-| Later | [Translations](https://github.com/jmrashed/video-teleprompter/issues/6); [offline app](https://github.com/jmrashed/video-teleprompter/issues/8); [long recordings](https://github.com/jmrashed/video-teleprompter/issues/10) |
+| Now | Test on [iPhone](https://github.com/jmrashed/video-teleprompter/issues/1), [Firefox and Android](https://github.com/jmrashed/video-teleprompter/issues/2) |
 
-This is a plan, not a promise of dates.
+This is a plan, not a promise of dates. What is already done is listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Versions and downloads
 

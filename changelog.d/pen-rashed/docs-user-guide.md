@@ -1,0 +1,1 @@
+- A help page at /docs explains how to add a script, record, use shortcuts and fix common problems

@@ -419,6 +419,7 @@ button:disabled:hover { background: var(--key); }
 }
 #toast {
     position: fixed;
+    z-index: 2; /* above the top buttons and the logo, which would cover Undo on narrow screens */
     top: 16px;
     left: 50%;
     translate: -50% 0;

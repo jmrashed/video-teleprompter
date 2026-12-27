@@ -382,6 +382,7 @@ function applyConfig(json) {
         throw new Error("the script is empty, or it is not written as text in quotes");
     }
     ready = true;
+    draft = null; // it belonged to the script being replaced
     speech.textContent = lines.join("\n\n");
     wordCount = speech.textContent.split(/\s+/).filter(Boolean).length; // once, not on every frame
     if (Number.isFinite(config.speed)) speed.value = config.speed;
@@ -420,14 +421,19 @@ function stripMarkdown(md) {
         .replace(/`/g, "");
 }
 
+let draft = null; // typed text from an editor closed with Escape, shown again next time
+
 function openEditor() {
     pause();
-    $("editor-text").value = ready ? speech.textContent : "";
+    $("editor-text").value = draft ?? (ready ? speech.textContent : "");
     $("editor").returnValue = "";
     $("editor").showModal();
 }
 
 $("editor").addEventListener("close", function () {
+    // Use and Cancel are decisions; Escape returns nothing and must not throw the typing away
+    const typed = $("editor-text").value;
+    draft = this.returnValue === "" && typed !== (ready ? speech.textContent : "") ? typed : null;
     if (this.returnValue !== "use") return;
     try {
         useText($("editor-text").value);

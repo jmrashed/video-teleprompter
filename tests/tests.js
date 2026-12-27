@@ -44,6 +44,7 @@ addEventListener("load", () => setTimeout(async () => {
         ok("logo stays on screen beside the clock", $("brand").naturalWidth > 0
             && $("brand").getBoundingClientRect().right <= $("clock").getBoundingClientRect().left);
         useText(long);
+        ok("top bar links to the help page", document.querySelector("#docs-link").getAttribute("href") === "docs/index.html");
         ok("loads a script", ready && speech.textContent === long);
         ok("no stylesheet or script comes from another site", [...document.querySelectorAll("link[rel=stylesheet], script[src]")].every(el => new URL(el.href || el.src).origin === location.origin));
         const wpm0 = parseInt($("wpm").textContent, 10);

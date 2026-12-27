@@ -33,6 +33,7 @@ const ptBR = {
     "Share": "Compartilhar",
     "Open on phone": "Abrir no celular",
     "How it works": "Como funciona",
+    "Help guide": "Guia de ajuda",
     "Send feedback": "Enviar feedback",
     "Install app": "Instalar aplicativo",
     "Star on GitHub": "Dar uma estrela no GitHub",

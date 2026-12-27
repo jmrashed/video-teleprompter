@@ -1,4 +1,4 @@
-// Subtitles and a logo, drawn into the recorded video. Uses teleprompter.js and recorder.js.
+// Subtitles, a logo and the camera circle, drawn into the recorded video. Uses teleprompter.js and recorder.js.
 class Overlay {
     logoImage = $("logo");
     logoButton = $("logo-button");
@@ -96,6 +96,31 @@ class Overlay {
         this.saveLogo();
     }
 
+    // the camera circle's square, in the bottom left corner of a picture of this size
+    bubbleRect(width, height) {
+        const size = Math.min(width, height) * .25, margin = width * .025;
+        return { x: margin, y: height - size - margin, size };
+    }
+
+    placeBubble() {
+        bubble.hidden = !bubble.srcObject || !sharing();
+        if (bubble.hidden) return;
+        const box = this.pictureBox(), rect = this.bubbleRect(box.width, box.height);
+        Object.assign(bubble.style, { left: box.left + rect.x + "px", top: box.top + rect.y + "px", width: rect.size + "px", height: rect.size + "px" });
+    }
+
+    drawBubble(context, width, height) {
+        const { videoWidth, videoHeight } = bubble;
+        if (!videoWidth) return;
+        const { x, y, size } = this.bubbleRect(width, height), side = Math.min(videoWidth, videoHeight);
+        context.save();
+        context.beginPath();
+        context.arc(x + size / 2, y + size / 2, size / 2, 0, 2 * Math.PI);
+        context.clip();
+        context.drawImage(bubble, (videoWidth - side) / 2, (videoHeight - side) / 2, side, side, x, y, size, size);
+        context.restore();
+    }
+
     // the two buttons only make sense with a picture
     showTools() {
         this.logoButton.hidden = this.subtitleButton.hidden = !filming() || sharing();
@@ -103,6 +128,7 @@ class Overlay {
         setButton(this.logoButton, hasLogo ? "no-logo" : "logo", hasLogo ? "Remove logo" : "Add logo");
         this.subtitleButton.setAttribute("aria-pressed", this.subtitles);
         this.placeLogo();
+        this.placeBubble();
     }
 
     drawSubtitle(context, width, height) {
@@ -139,6 +165,7 @@ class Overlay {
         context.fillStyle = "#000";
         context.fillRect(0, 0, width, height);
         context.drawImage(preview, (width - w) / 2, (height - h) / 2, w, h);
+        if (sharing()) return this.drawBubble(context, width, height); // no logo or subtitles over a screen
         if (this.logoImage.getAttribute("src") && this.logoImage.complete) {
             const r = this.logoRect(width, height);
             context.drawImage(this.logoImage, r.x, r.y, r.w, r.h);
@@ -146,24 +173,39 @@ class Overlay {
         if (this.subtitles) this.drawSubtitle(context, width, height);
     }
 
-    // What to record: the camera as it is, or a canvas with the extras drawn over it.
+    // Calls draw 30 times a second. A worker keeps the time, because a page's own timers
+    // slow to a crawl while its tab is hidden, which it is while you present a shared tab.
+    tick(draw) {
+        try {
+            const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 1000 / 30)"], { type: "text/javascript" }));
+            const worker = new Worker(url);
+            URL.revokeObjectURL(url);
+            worker.onmessage = draw;
+            return () => worker.terminate();
+        } catch {
+            const timer = setInterval(draw, 1000 / 30);
+            return () => clearInterval(timer);
+        }
+    }
+
+    // What to record: the picture as it is, or a canvas with the extras drawn over it.
     composeStream(source) {
-        if (!filming() || sharing() || (!this.subtitles && this.logoImage.hidden)) return source;
+        const extras = sharing() ? !!bubble.srcObject : this.subtitles || !this.logoImage.hidden;
+        if (!filming() || !extras) return source;
         const canvas = Object.assign(document.createElement("canvas"), { width: preview.videoWidth || 1280, height: preview.videoHeight || 720 });
         const context = canvas.getContext("2d");
         const draw = () => this.drawFrame(context, canvas);
         draw();
-        // shortcut: a timer slows down in a hidden tab; move to a worker if people record while switching tabs
-        const timer = setInterval(draw, 1000 / 30);
+        const stopTicking = this.tick(draw);
         const video = canvas.captureStream(30);
-        this.composer = { canvas, timer, video };
+        this.composer = { canvas, stopTicking, video };
         this.subtitleButton.disabled = this.logoButton.disabled = true; // decided for the whole take
         return new MediaStream([...video.getVideoTracks(), ...source.getAudioTracks()]);
     }
 
     stopCompose() {
         if (!this.composer) return;
-        clearInterval(this.composer.timer);
+        this.composer.stopTicking();
         this.composer.video.getTracks().forEach(track => track.stop());
         this.composer = null;
         this.subtitleButton.disabled = this.logoButton.disabled = false;
@@ -231,8 +273,9 @@ class Overlay {
         image.addEventListener("pointermove", e => this.drag(e));
         for (const type of ["pointerup", "pointercancel"]) image.addEventListener(type, () => this.endDrag());
         image.addEventListener("keydown", e => this.moveWithKeys(e));
-        addEventListener("resize", () => this.placeLogo());
-        preview.addEventListener("resize", () => this.placeLogo());
+        const place = () => { this.placeLogo(); this.placeBubble(); };
+        addEventListener("resize", place);
+        preview.addEventListener("resize", place);
     }
 }
 

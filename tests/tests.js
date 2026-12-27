@@ -329,6 +329,35 @@ addEventListener("load", () => setTimeout(async () => {
         popout.close(); stand.remove(); popout.button.hidden = !couldFloat;
 
         await cameraOn();
+        await screenOn();
+        await sleep(800);
+        ok("a camera that was on moves into a circle over the shared screen",
+            sharing() && !bubble.hidden && bubble.srcObject.getVideoTracks().length === 1 && !bubble.srcObject.getAudioTracks().length);
+        const composed = overlay.composeStream(stream);
+        await sleep(500);
+        const mixed = overlay.composer.canvas, circle = overlay.bubbleRect(mixed.width, mixed.height);
+        const centre = () => [...mixed.getContext("2d").getImageData(circle.x + circle.size / 2, circle.y + circle.size / 2, 1, 1).data];
+        ok("the recorded picture has the camera drawn over the screen",
+            composed !== stream && composed.getAudioTracks().length === 1 && centre().slice(0, 3).some(v => v > 0));
+        overlay.stopCompose();
+        cameraButton.click();
+        ok("Camera while sharing hides the circle and keeps sharing",
+            sharing() && bubble.hidden && !bubble.srcObject && overlay.composeStream(stream) === stream);
+        cameraButton.click(); await sleep(800);
+        ok("Camera while sharing brings the circle back", sharing() && !bubble.hidden);
+        const lens = bubble.srcObject.getVideoTracks()[0];
+        turnOff();
+        ok("ending the share switches the circle's camera off", bubble.hidden && lens.readyState === "ended");
+        await screenOn();
+        recorder = { state: "inactive" }; // the camera take before the share is still being saved
+        await bubbleOn();
+        recorder = null;
+        ok("sharing during a camera take keeps the camera", !!bubble.srcObject);
+        ok("the toolbar stays above the camera circle",
+            +getComputedStyle(document.querySelector(".dock")).zIndex > +getComputedStyle(bubble).zIndex);
+        turnOff();
+
+        await cameraOn();
         stub(navigator.mediaDevices, "getDisplayMedia", async () => { throw new DOMException("no", "NotAllowedError"); });
         await screenOn();
         ok("cancelling the picker leaves the camera on", filming() && !sharing());

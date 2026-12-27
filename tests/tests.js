@@ -188,6 +188,7 @@ addEventListener("load", () => setTimeout(async () => {
         restart(); record(); await sleep(4500);
         record(); await sleep(1500);
         ok("falls back to memory when IndexedDB is unavailable", !recorder && saveLink.href.startsWith("blob:"));
+        deleteTake();
         turnOff();
         stub(window, "indexedDB", realIDB);
         const links = [...document.querySelectorAll("[data-network]")];
@@ -343,6 +344,7 @@ addEventListener("load", () => setTimeout(async () => {
             && mediaRequests.length === requestsBefore && devicesButton.disabled && cameraDevice.disabled && micDevice.disabled);
         stopRecording(); await until(() => !recorder);
         ok("device switching is restored after recording", !devicesButton.disabled);
+        deleteTake();
         turnOff();
         available = [camera1, mic1, mic2, alias]; // selected camera unplugged
         await cameraOn();

@@ -169,6 +169,8 @@ async function changeDevice(key, select) {
 // Formats worth offering, best first. The list shows only those this browser can record.
 const FORMATS = {
     video: [
+        // avc3 first: an avc1 file freezes when the picture changes size (a resized shared tab, a turned phone)
+        { type: "video/mp4;codecs=avc3,mp4a.40.2", label: "MP4" },
         { type: "video/mp4;codecs=avc1,mp4a.40.2", label: "MP4" },
         { type: "video/mp4", label: "MP4" },
         { type: "video/webm;codecs=vp9,opus", label: "WebM" },

@@ -1,0 +1,1 @@
+- Fix MP4 recordings freezing when the shared tab or window changes size

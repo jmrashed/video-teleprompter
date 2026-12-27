@@ -117,6 +117,8 @@ addEventListener("load", () => setTimeout(async () => {
         ok("Camera button starts the camera", !!stream && !recordButton.hidden);
         ok("format list has only video formats this browser records",
             formatSelect.options.length > 0 && supported() && [...formatSelect.options].every(option => option.value.startsWith("video/")));
+        ok("MP4 keeps working when the picture changes size",
+            !MediaRecorder.isTypeSupported("video/mp4;codecs=avc3,mp4a.40.2") || formatSelect.options[0].value.includes("avc3"));
         ok("format list is shown only when there is a choice", formatSelect.hidden === (formatSelect.options.length < 2));
         restart(); recordButton.click(); ok("Record button waits for countdown", waiting && !recorder);
         pause(); ok("countdown can be cancelled", !waiting && !recorder);

@@ -140,6 +140,12 @@ opens only when you pick it, and it receives only the link to this page, never y
 Tested in Microsoft Edge, with a simulated camera for recording. Videos are saved as MP4 or WebM and
 voice recordings as M4A, WebM or OGG, depending on the browser. Reports from other browsers and phones are welcome.
 
+## Read while you present
+
+In Chrome or Edge on a computer, **Floating script** opens your script in a small window that stays on
+top of other tabs and apps. Share a tab or a window in Zoom or Meet and read from it. If you share your
+**entire screen**, the floating window is in the picture too.
+
 ## Project layout
 
 | Path | What it holds |
@@ -148,6 +154,7 @@ voice recordings as M4A, WebM or OGG, depending on the browser. Reports from oth
 | `sw.js`, `manifest.webmanifest` | Offline use and installing as an app |
 | `assets/css/` | Colours, fonts, sizes |
 | `assets/js/teleprompter.js` | Scrolling, controls, loading scripts |
+| `assets/js/popout.js` | The floating script window |
 | `assets/js/recorder.js` | Camera preview and video recording |
 | `assets/js/overlay.js` | Subtitles and logo in recorded videos |
 | `assets/js/share.js` | Share button and share panel |

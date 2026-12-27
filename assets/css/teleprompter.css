@@ -515,3 +515,13 @@ dd { margin: 0; }
     .dock, .share-targets span { transition: none; }
     .share-targets a:hover span { transform: none; }
 }
+
+/* The floating window (popout.js): the script, a reading marker and a few buttons */
+body.popout { height: 100vh; }
+.popout-view { position: fixed; inset: 0; overflow: hidden; }
+.popout-view.mirrored { transform: scaleX(-1); }
+.popout-speech { padding: 0 24px; font-weight: 700; line-height: 1.6; text-align: center; white-space: pre-line; }
+.popout-count { position: absolute; top: 4%; width: 100%; text-align: center; font-size: 20vh; font-weight: 700; color: var(--cue); }
+.popout-cue { position: fixed; top: calc(35% + 6px); left: 4px; border-block: 9px solid transparent; border-left: 13px solid var(--cue); }
+.popout-bar { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; padding: 6px; background: var(--dock); }
+.popout-bar button { min-width: 40px; height: 36px; font-size: 15px; }

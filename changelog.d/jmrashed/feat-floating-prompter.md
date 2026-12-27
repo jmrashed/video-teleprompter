@@ -1,0 +1,1 @@
+- Floating script: read from a small window that stays on top while you present in another tab or app (Chrome and Edge on computers)

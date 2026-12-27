@@ -86,9 +86,15 @@ function render() {
     for (const name in off) actionButtons[name].disabled = off[name];
     playButton.disabled = !ready;
     actionButtons.mirror.setAttribute("aria-pressed", document.body.classList.contains("mirror"));
+    if (typeof popout !== "undefined") popout.update(); // popout.js loads after the first render
 }
 
-function animate(now) {
+// While the floating window is open its frames drive the scroll: this tab's stop when it is hidden.
+const frameHost = () => (typeof popout !== "undefined" && popout.window) || window;
+
+function animate() {
+    // one clock for both windows: each window's frame timestamps start from its own zero
+    const now = performance.now();
     // time-based, so the speed is the same on 60 Hz and 120 Hz screens
     position -= speed.value * Math.min(now - lastTime, 100) / 1000;
     lastTime = now;
@@ -98,7 +104,7 @@ function animate(now) {
         return pause(); // renders, and no further frame is requested
     }
     render();
-    if (playing) frame = requestAnimationFrame(animate);
+    if (playing) frame = frameHost().requestAnimationFrame(animate);
 }
 
 // From the top you get 3, 2, 1 to look at the camera. In the middle it starts at once.
@@ -110,11 +116,15 @@ function start() {
 
     let left = 3;
     setButton(playButton, "cancel", "Cancel");
-    $("countdown").textContent = left;
+    const showCount = () => {
+        $("countdown").textContent = left;
+        if (typeof popout !== "undefined") popout.update();
+    };
     countTimer = setInterval(() => {
-        if (--left) $("countdown").textContent = left;
+        if (--left) showCount();
         else run();
     }, 1000);
+    showCount(); // after the timer exists, so the floating button already says Cancel
 }
 
 function stopCount() {
@@ -129,19 +139,28 @@ function run() {
     held = false;
     setButton(playButton, "pause", "Pause");
     lastTime = performance.now();
-    frame = requestAnimationFrame(animate);
-    // stop the screen from going dark while recording
-    navigator.wakeLock?.request("screen")
-        .then(lock => playing && !wakeLock ? wakeLock = lock : lock.release())
-        .catch(() => {});
+    frame = frameHost().requestAnimationFrame(animate);
+    keepAwake();
     wake();
     dispatchEvent(new Event("scrollstart"));
+}
+
+// Stop the screen from going dark while the text moves. A hidden tab loses its lock and cannot
+// take a new one, so ask through the floating window when that is what is being read.
+function keepAwake() {
+    frameHost().navigator.wakeLock?.request("screen")
+        .then(lock => {
+            if (!playing) return lock.release();
+            wakeLock?.release().catch(() => {});
+            wakeLock = lock;
+        })
+        .catch(() => {});
 }
 
 function pause() {
     playing = false;
     held = false;
-    cancelAnimationFrame(frame);
+    frameHost().cancelAnimationFrame(frame);
     stopCount();
     wakeLock?.release().catch(() => {});
     wakeLock = null;
@@ -343,36 +362,41 @@ addEventListener("wheel", e => {
     moveBy(-e.deltaY);
     wake();
 }, { passive: true });
-document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+// a hidden tab pauses, unless the floating window is there to be read from
+document.addEventListener("visibilitychange", () => { if (document.hidden && frameHost() === window) pause(); });
 
-addEventListener("keydown", e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || e.target.matches("select")) return;
+const keyActions = {
+    Space: toggle,
+    ArrowUp: () => changeSpeed(1),
+    ArrowDown: () => changeSpeed(-1),
+    Equal: () => changeFont(1),
+    NumpadAdd: () => changeFont(1),
+    Minus: () => changeFont(-1),
+    NumpadSubtract: () => changeFont(-1),
+    PageUp: () => moveText(1),
+    PageDown: () => moveText(-1),
+    KeyR: restart,
+    KeyF: fullscreen,
+    KeyM: toggleMirror,
+    KeyG: nextFrame
+};
+
+// also used by the floating window
+function handleKey(e) {
+    // a dialog blocks its own page's keys, not those typed in the floating window
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.ownerDocument === document && dialogOpen()) || e.target.matches("select")) return;
     // Up and Down on a focused slider move that slider
     if ((e.code === "ArrowUp" || e.code === "ArrowDown") && e.target.matches('input[type="range"]')) return;
     // a button reached with Tab keeps its normal Space / Enter behaviour
     if (e.code === "Space" && e.target.matches("button:focus-visible")) return;
 
-    const actions = {
-        Space: toggle,
-        ArrowUp: () => changeSpeed(1),
-        ArrowDown: () => changeSpeed(-1),
-        Equal: () => changeFont(1),
-        NumpadAdd: () => changeFont(1),
-        Minus: () => changeFont(-1),
-        NumpadSubtract: () => changeFont(-1),
-        PageUp: () => moveText(1),
-        PageDown: () => moveText(-1),
-        KeyR: restart,
-        KeyF: fullscreen,
-        KeyM: toggleMirror,
-        KeyG: nextFrame
-    };
-    if (actions[e.code]) {
+    if (keyActions[e.code]) {
         e.preventDefault();
         if (e.repeat && ["Space", "KeyR", "KeyF", "KeyM", "KeyG"].includes(e.code)) return;
-        actions[e.code]();
+        keyActions[e.code]();
     }
-});
+}
+addEventListener("keydown", handleKey);
 
 // Script and settings come from a JSON file. Throws if the file is not usable.
 function applyConfig(json) {

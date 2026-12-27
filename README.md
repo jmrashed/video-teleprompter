@@ -23,7 +23,7 @@
 **Jm Teleprompter** is a free teleprompter for people who record videos or go live while reading a script.
 It runs in your browser. No install, no account, no build step.
 
-**Try it now: https://jmrashed.github.io/video-teleprompter/**
+**Try it now: https://jmrashed.github.io/video-teleprompter/** · [How to use it](https://jmrashed.github.io/video-teleprompter/docs/)
 
 <p align="center">
 <a href="https://github.com/jmrashed/video-teleprompter"><img src="https://img.shields.io/badge/%E2%AD%90_Star_this_project-ffc247?style=for-the-badge" alt="Star this project"></a>

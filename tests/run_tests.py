@@ -111,7 +111,7 @@ class PwaHandler(http.server.SimpleHTTPRequestHandler):
                 source = source.replace("<title>Jm Teleprompter</title>", "<title>Updated Teleprompter</title>")
                 self.send_bytes(source.encode("utf-8"), "text/html")
                 return
-            if self.headers.get("Range") and name == "docs/demo.mp4":
+            if self.headers.get("Range") and name == "assets/media/demo.mp4":
                 self.send_bytes(asset.read_bytes()[:16], "video/mp4", 206)
                 return
             self.path = "/" + name

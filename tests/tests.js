@@ -28,7 +28,7 @@ addEventListener("load", () => setTimeout(async () => {
         ok("guide cycles back to off", $("frame").hidden && frameShape === "off");
         $("phone-button").click(); ok("phone button shows the QR code", $("phone").open && !!$("phone").querySelector("svg.qr"));
         $("phone").close();
-        $("demo-button").click(); ok("demo button opens the video", $("demo").open && demoVideo.getAttribute("src") === "docs/demo.mp4");
+        $("demo-button").click(); ok("demo button opens the video", $("demo").open && demoVideo.getAttribute("src") === "assets/media/demo.mp4");
         $("demo").close();
         ok("double-click use does not register a worker or manifest", location.protocol === "file:"
             && !document.querySelector('link[rel="manifest"]') && !navigator.serviceWorker?.controller);
@@ -40,7 +40,7 @@ addEventListener("load", () => setTimeout(async () => {
         showClock(new Date(2026, 0, 2, 15, 7));
         ok("clock shows the local time and date", /(3|15):07/.test($("clock-time").textContent) && /2/.test($("clock-date").textContent));
         showClock();
-        ok("page carries the project name and logo", document.title === "Jm Teleprompter" && !!document.querySelector('link[rel="icon"][href="icon.svg"]'));
+        ok("page carries the project name and logo", document.title === "Jm Teleprompter" && !!document.querySelector('link[rel="icon"][href="assets/icons/icon.svg"]'));
         ok("logo stays on screen beside the clock", $("brand").naturalWidth > 0
             && $("brand").getBoundingClientRect().right <= $("clock").getBoundingClientRect().left);
         useText(long);

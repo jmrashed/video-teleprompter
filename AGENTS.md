@@ -10,9 +10,9 @@ no dependencies. The page must keep working when `index.html` is opened by doubl
 | Path | What it holds |
 |---|---|
 | `index.html` | Buttons and page layout |
-| `css/teleprompter.css` | Colours, fonts, sizes |
-| `js/teleprompter.js` | Scrolling, controls, loading scripts |
-| `js/recorder.js` | Camera preview and video recording |
+| `assets/css/teleprompter.css` | Colours, fonts, sizes |
+| `assets/js/teleprompter.js` | Scrolling, controls, loading scripts |
+| `assets/js/recorder.js` | Camera preview and video recording |
 | `tests/tests.js` | Browser tests, run by `tests/run_tests.py` |
 
 ## Rules

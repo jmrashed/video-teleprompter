@@ -52,16 +52,16 @@
         const cache = await caches.open(original);
         const other = await asset("not-in-shell.txt");
         ok("non-shell requests are not cached", other.ok && !(await cache.match(scope + "not-in-shell.txt")));
-        const range = await app().fetch(scope + "docs/demo.mp4", { headers: { Range: "bytes=0-15" } });
-        ok("video ranges bypass the app cache", range.status === 206 && !(await cache.match(scope + "docs/demo.mp4")));
+        const range = await app().fetch(scope + "assets/media/demo.mp4", { headers: { Range: "bytes=0-15" } });
+        ok("video ranges bypass the app cache", range.status === 206 && !(await cache.match(scope + "assets/media/demo.mp4")));
 
         await state(true);
         await open("/app/index.html?offline=1");
         await until(() => !!get("speech"), "offline app loads");
         ok("offline reload shows the real teleprompter", doc().title === "Jm Teleprompter" && !!get("play-button"));
-        const files = ["css/teleprompter.css", "js/teleprompter.js", "js/i18n.js", "js/recorder.js", "js/overlay.js", "js/share.js", "js/extras.js",
-            "css/fonts/atkinson-hyperlegible-400.woff2", "css/fonts/atkinson-hyperlegible-700.woff2",
-            "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "docs/demo-poster.jpg", "data/script.json"];
+        const files = ["assets/css/teleprompter.css", "assets/js/teleprompter.js", "assets/js/i18n.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js",
+            "assets/css/fonts/atkinson-hyperlegible-400.woff2", "assets/css/fonts/atkinson-hyperlegible-700.woff2",
+            "manifest.webmanifest", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/media/demo-poster.jpg", "data/script.json"];
         const assets = await Promise.all(files.map(async file => {
             const response = await asset(file);
             return response.ok && (await response.arrayBuffer()).byteLength > 0;

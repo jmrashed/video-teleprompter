@@ -541,7 +541,7 @@ addEventListener("load", () => setTimeout(async () => {
         turnOff();
         chooseLanguage("pt-BR");
         openSharePanel();
-        ok("Portuguese share panel and links", $("share-title").textContent === "Compartilhar o teleprompter de vídeo"
+        ok("Portuguese share panel and links", $("share-title").textContent === "Compartilhar o Jm Teleprompter"
             && decodeURIComponent(shareDialog.querySelector('[data-network="x"]').href).includes("Um teleprompter gratuito"));
         stub(navigator, "clipboard", { writeText: async () => {} });
         await copyLink();

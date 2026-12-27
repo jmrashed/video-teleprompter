@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose among cameras and microphones after turning them on, with remembered choices and fallback to default inputs (#37)
+
 - Bangla sample script (`data/script.bn.json`) and local Noto Sans Bengali font
 - Save recording chunks in IndexedDB as they arrive so long takes use less memory
 - English and Brazilian Portuguese interface with a remembered language choice (#6)

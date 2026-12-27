@@ -1,0 +1,2 @@
+- Fix: a failed or partly lost recording now says so, and recordings left by a closed tab are removed after a day
+- Fix: zooming and slider arrow keys no longer disturb the script, turned phones no longer stretch recordings with overlays, and the screen stays on after switching tabs

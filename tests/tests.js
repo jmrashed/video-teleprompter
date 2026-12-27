@@ -191,6 +191,51 @@ addEventListener("load", () => setTimeout(async () => {
         deleteTake();
         turnOff();
         stub(window, "indexedDB", realIDB);
+        const day = 24 * 60 * 60 * 1000, store = await openChunkStore();
+        const count = () => new Promise(resolve => {
+            const req = store.transaction(CHUNK_STORE).objectStore(CHUNK_STORE).count();
+            req.onsuccess = () => resolve(req.result);
+        });
+        await putChunk(store, `${Date.now() - 2 * day}-old`, 0, new Blob(["x"]));
+        await putChunk(store, `${Date.now()}-new`, 0, new Blob(["x"]));
+        await dropOldChunks();
+        ok("chunks left by an old closed tab are deleted, recent ones kept", await count() === 1);
+        await dropOldChunks(Date.now() + 2 * day);
+        store.close();
+
+        save(new Blob(["x"], { type: "video/webm" }), true);
+        ok("a partly lost take says it is incomplete", $("take").open && !$("take-warning").hidden);
+        deleteTake();
+        save(new Blob([]), true);
+        ok("a lost take says why", $("toast-text").textContent === "The recording could not be read from browser storage");
+
+        if (navigator.wakeLock) {
+            const realRequest = navigator.wakeLock.request;
+            let asked = 0;
+            stub(navigator.wakeLock, "request", () => { asked++; return Promise.reject(new Error("test")); });
+            recorder = { state: "inactive" };
+            document.dispatchEvent(new Event("visibilitychange"));
+            recorder = null;
+            stub(navigator.wakeLock, "request", realRequest);
+            ok("returning to the tab asks to keep the screen on again", asked === 1);
+        }
+
+        click("sample");
+        const beforeZoom = position;
+        dispatchEvent(new WheelEvent("wheel", { deltaY: 100, ctrlKey: true }));
+        ok("zooming with Ctrl+wheel does not move the script", position === beforeZoom);
+        const pace = speed.value;
+        widthInput.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowUp", bubbles: true }));
+        ok("Up on the width slider leaves the speed alone", speed.value === pace);
+
+        await cameraOn();
+        await sleep(500);
+        const tall = Object.assign(document.createElement("canvas"), { width: 100, height: 400 });
+        overlay.drawFrame(tall.getContext("2d"), tall);
+        const barPixel = tall.getContext("2d").getImageData(50, 2, 1, 1).data;
+        ok("a camera of another shape gets black bars, not stretched", barPixel[0] + barPixel[1] + barPixel[2] === 0 && barPixel[3] === 255);
+        turnOff();
+
         const links = [...document.querySelectorAll("[data-network]")];
         $("share-button").click();
         ok("share opens the share panel", $("share").open);

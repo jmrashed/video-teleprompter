@@ -111,6 +111,8 @@ const ptBR = {
     "Could not record: {reason}": "Não foi possível gravar: {reason}",
     "Stop": "Parar",
     "Nothing was recorded": "Nada foi gravado",
+    "The recording could not be read from browser storage": "Não foi possível ler a gravação do armazenamento do navegador",
+    "Part of this take could not be read from browser storage, so it is incomplete.": "Parte desta gravação não pôde ser lida do armazenamento do navegador, então ela está incompleta.",
     "Save audio": "Salvar áudio",
     "Audio saved to your downloads": "Áudio salvo na pasta de downloads",
     "Video saved to your downloads": "Vídeo salvo na pasta de downloads",

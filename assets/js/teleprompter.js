@@ -339,7 +339,7 @@ $("stage").addEventListener("click", () => {
 
 const dialogOpen = () => document.querySelector("dialog[open]");
 addEventListener("wheel", e => {
-    if (dialogOpen() || !ready) return;
+    if (e.ctrlKey || dialogOpen() || !ready) return; // Ctrl+wheel and pinch are zooming
     moveBy(-e.deltaY);
     wake();
 }, { passive: true });
@@ -347,6 +347,8 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) pause
 
 addEventListener("keydown", e => {
     if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || e.target.matches("select")) return;
+    // Up and Down on a focused slider move that slider
+    if ((e.code === "ArrowUp" || e.code === "ArrowDown") && e.target.matches('input[type="range"]')) return;
     // a button reached with Tab keeps its normal Space / Enter behaviour
     if (e.code === "Space" && e.target.matches("button:focus-visible")) return;
 

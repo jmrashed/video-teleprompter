@@ -30,6 +30,8 @@ addEventListener("load", () => setTimeout(async () => {
         $("phone").close();
         $("demo-button").click(); ok("demo button opens the video", $("demo").open && demoVideo.getAttribute("src") === "docs/demo.mp4");
         $("demo").close();
+        ok("double-click use does not register a worker or manifest", location.protocol === "file:"
+            && !document.querySelector('link[rel="manifest"]') && !navigator.serviceWorker?.controller);
         ok("install button waits for the browser to offer it", installButton.hidden);
         let prompted = false;
         const offer = Object.assign(new Event("beforeinstallprompt"), { prompt: () => prompted = true });

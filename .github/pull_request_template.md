@@ -21,7 +21,7 @@ Closes #<!-- issue number, so the issue closes when this is merged -->
 - [ ] `python tests/run_tests.py` passes, every line `PASS`
 - [ ] A check is added to `tests/tests.js` for the bug fixed or the behaviour added
 - [ ] The page still works when `index.html` is opened by double-click
-- [ ] `CHANGELOG.md` has a line under **Unreleased**, if people using the app will notice the change
+- [ ] A changelog entry is added with `python scripts/changelog.py add "..."`, if people using the app will notice the change
 
 **AI involvement** (tick one, see [AI contributions](https://github.com/jmrashed/video-teleprompter/blob/main/docs/AI_CONTRIBUTIONS.md))
 

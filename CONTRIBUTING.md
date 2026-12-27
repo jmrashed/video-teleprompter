@@ -102,7 +102,8 @@ gh pr create --web
   A check on the pull request requires the AI involvement box.
 - One change per pull request. Unrelated fixes go in their own pull request.
 - Link the issue with `Closes #14` in the description.
-- Add one line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md) if users will notice the change.
+- For `feat`, `fix` and breaking changes, add a [changelog fragment](changelog.d/README.md) with
+  `python scripts/changelog.py add "..."`. Do not edit `CHANGELOG.md` itself.
 - Reply to every review comment and push follow-up commits. Do not force-push once review has started.
 
 Pull requests are squash-merged, so the pull request title becomes the commit on `main`.

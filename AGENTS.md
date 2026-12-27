@@ -21,6 +21,8 @@ no dependencies. The page must keep working when `index.html` is opened by doubl
   Titles are checked: `type(scope): summary`.
 - Run `python tests/run_tests.py` before you finish. Every line must say `PASS`.
 - Add a check to `tests/tests.js` when you fix a bug or add behaviour.
+- Before you commit a `feat` or `fix`, run `python scripts/changelog.py add "..."` and commit the file.
+  Do not edit `CHANGELOG.md`. See [changelog.d/README.md](changelog.d/README.md).
 - One change per pull request. Do not merge or force-push; a person reviews and merges.
 
 ## Keep the contributors list current

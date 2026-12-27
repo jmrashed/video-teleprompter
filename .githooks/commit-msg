@@ -1,0 +1,6 @@
+#!/bin/sh
+# Turn on once per clone: git config core.hooksPath .githooks
+for python in python3 python; do
+  "$python" -c "" 2>/dev/null && exec "$python" scripts/changelog.py check --message-file "$1"
+done
+echo "Python 3 not found; changelog not checked." >&2

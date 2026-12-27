@@ -171,6 +171,18 @@ addEventListener("load", () => setTimeout(async () => {
         }
         ok("chunk store is cleaned up after saving", !db || leftInDb === 0);
 
+        const db = await openChunkStore();
+        let leftInDb = -1;
+        if (db) {
+            leftInDb = await new Promise(resolve => {
+                const req = db.transaction(CHUNK_STORE, "readonly").objectStore(CHUNK_STORE).count();
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(-1);
+            });
+            db.close();
+        }
+        ok("chunk store is cleaned up after saving", !db || leftInDb === 0);
+
         let threw = false;
         try { applyConfig("{}"); } catch { threw = true; }
         ok("rejects a file without a script", threw);

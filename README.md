@@ -152,6 +152,9 @@ Press **Share screen**, pick a tab, window or screen, then press **Record**. The
 and your microphone, without the sound of the shared tab, subtitles or logo. In Chrome and Edge the
 floating script opens so you can read while you present.
 
+Press **Camera** while sharing to add your face in a circle at the bottom left. A camera that is already
+on moves into the circle. Switch it on or off before you press **Record**.
+
 ## Project layout
 
 | Path | What it holds |

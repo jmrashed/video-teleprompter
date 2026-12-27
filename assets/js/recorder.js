@@ -258,6 +258,7 @@ async function screenOn() {
     if (opening) return;
     setOpening(true);
     let screen;
+    const hadCamera = filming() && !sharing(); // it moves into the circle
     try {
         // asked first, while the click still counts as the user's own action
         screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
@@ -293,6 +294,7 @@ async function screenOn() {
             : error.name === "NotFoundError" ? "No microphone found"
             : "Could not start the microphone: {reason}", null, { reason: error.message });
     } finally { setOpening(false); }
+    if (hadCamera) await bubbleOn();
 }
 
 function turnOff(keepDeviceDialog = false) {
@@ -303,6 +305,7 @@ function turnOff(keepDeviceDialog = false) {
     document.body.classList.remove("filming", "sharing");
     setButton(screenButton, "screen", "Share screen");
     screenButton.classList.remove("on");
+    bubbleOff();
     setButton(cameraButton, "camera", "Camera");
     setButton(micButton, "mic", "Microphone");
     cameraButton.classList.remove("on");
@@ -313,6 +316,39 @@ function turnOff(keepDeviceDialog = false) {
 }
 
 const filming = () => !!stream?.getVideoTracks().length;
+
+// your face in a circle over the shared screen
+const bubble = $("bubble");
+
+function bubbleOff() {
+    bubble.srcObject?.getTracks().forEach(track => track.stop());
+    bubble.srcObject = null;
+    setButton(cameraButton, "camera", "Camera");
+    cameraButton.classList.remove("on");
+    overlay.placeBubble();
+}
+
+async function bubbleOn() {
+    // a stopped recorder that is still saving does not count: its take is already closed
+    if (opening || waiting || (recorder && recorder.state !== "inactive") || !sharing()) return;
+    setOpening(true);
+    try {
+        const camera = await navigator.mediaDevices.getUserMedia(mediaConstraints(true, devicePrefs, true)).catch(error => {
+            if (!missingDevice(error) || !devicePrefs.video) throw error;
+            return navigator.mediaDevices.getUserMedia(mediaConstraints(true, { video: "", audio: "" }, true)); // the remembered one is gone
+        });
+        if (!sharing()) return camera.getTracks().forEach(track => track.stop()); // the share ended meanwhile
+        bubble.srcObject = camera;
+        camera.getVideoTracks()[0].onended = bubbleOff;
+        setButton(cameraButton, "camera-off", "Camera off");
+        cameraButton.classList.add("on");
+        overlay.placeBubble();
+    } catch (error) {
+        toast(error.name === "NotAllowedError"
+            ? "Allow the camera and microphone in your browser, then try again"
+            : "Could not start the camera: {reason}", null, { reason: error.message });
+    } finally { setOpening(false); }
+}
 
 const CHUNK_DB = "teleprompter-recordings", CHUNK_STORE = "chunks";
 
@@ -431,6 +467,7 @@ function beginRecording() {
         return toast("Could not record: {reason}", null, { reason: error.message });
     }
     formatSelect.disabled = true;
+    cameraButton.disabled = sharing(); // the circle is decided for the whole take
     syncDeviceControls();
     setButton(recordButton, "stop", "Stop");
     const show = () => $("recording").textContent = `● ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -462,6 +499,7 @@ function save(recording, lost = false) {
     syncDeviceControls();
     setButton(recordButton, "record", "Record");
     formatSelect.disabled = false;
+    cameraButton.disabled = false;
     if (!recording.size) return toast(lost ? "The recording could not be read from browser storage" : "Nothing was recorded");
     $("take-warning").hidden = !lost; // in the dialog: a toast would sit behind it
 
@@ -527,7 +565,10 @@ addEventListener("scrollstop", () => {
 document.addEventListener("visibilitychange", () => { if (!document.hidden && recorder) holdScreen(); });
 addEventListener("beforeunload", e => { if (recorder || unsaved) e.preventDefault(); });
 
-cameraButton.addEventListener("click", () => filming() && !sharing() ? turnOff() : cameraOn());
+cameraButton.addEventListener("click", () => {
+    if (sharing()) return bubble.srcObject ? bubbleOff() : bubbleOn();
+    return filming() ? turnOff() : cameraOn();
+});
 screenButton.addEventListener("click", () => sharing() ? turnOff() : screenOn());
 micButton.addEventListener("click", () => stream && !filming() ? turnOff() : micOn());
 recordButton.addEventListener("click", record);

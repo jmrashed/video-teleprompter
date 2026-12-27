@@ -85,6 +85,7 @@ body {
 .filming #preview { display: block; }
 .sharing #preview { transform: none; } /* a mirrored screen could not be read */
 .filming #speech { text-shadow: 0 2px 8px #000, 0 0 2px #000; }
+#bubble { position: fixed; z-index: 1; border-radius: 50%; object-fit: cover; transform: scaleX(-1); pointer-events: none; }
 #recording {
     position: fixed;
     top: 62px;
@@ -242,6 +243,7 @@ dialog a { color: var(--cue); }
 
 /* Controls: one toolbar, related tools share a well */
 .dock {
+    z-index: 2; /* above the camera circle, which sits in the same corner */
     position: fixed;
     bottom: 18px;
     left: 50%;

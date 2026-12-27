@@ -1,0 +1,2 @@
+- Share screen: record a tab, window or screen with your voice, reading from the floating script
+- Add Chinese, Hindi, Spanish, French and Arabic interface translations, with right-to-left layout for Arabic.

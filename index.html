@@ -44,6 +44,8 @@
     <symbol id="i-width" viewBox="0 0 24 24"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></symbol>
     <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></symbol>
     <symbol id="i-devices" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4"/></symbol>
+    <symbol id="i-screen-off" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4M3 3l18 18"/></symbol>
     <symbol id="i-camera-off" viewBox="0 0 24 24"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4M3 3l18 18"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
     <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/></symbol>
@@ -75,7 +77,7 @@
 <img id="brand" src="assets/icons/icon.svg" alt="Jm Teleprompter" width="40" height="40">
 <time id="clock"><span id="clock-time"></span><span id="clock-date"></span></time>
 <div id="recording"></div>
-<div id="stage"><div id="speech"></div></div>
+<div id="stage"><div id="speech" dir="auto"></div></div>
 <img id="logo" alt="Your logo. Drag it, or move it with the arrow keys" data-i18n-alt="Your logo. Drag it, or move it with the arrow keys" tabindex="0" draggable="false" hidden>
 <main id="welcome" hidden>
     <img src="assets/icons/icon.svg" alt="" width="76" height="76">
@@ -140,6 +142,7 @@
     <div class="group well">
         <button type="button" id="camera-button"><svg class="line" aria-hidden="true"><use href="#i-camera"/></svg><span class="tip" data-i18n="Camera">Camera</span></button>
         <button type="button" id="mic-button"><svg class="line" aria-hidden="true"><use href="#i-mic"/></svg><span class="tip" data-i18n="Microphone">Microphone</span></button>
+        <button type="button" id="screen-button" hidden><svg class="line" aria-hidden="true"><use href="#i-screen"/></svg><span class="tip" data-i18n="Share screen">Share screen</span></button>
         <button type="button" id="devices-button" hidden><svg class="line" aria-hidden="true"><use href="#i-devices"/></svg><span class="tip" data-i18n="Choose camera or microphone">Choose camera or microphone</span></button>
         <button type="button" id="record-button" hidden><svg class="line solid" aria-hidden="true"><use href="#i-record"/></svg><span class="tip" data-i18n="Record">Record</span></button>
         <button type="button" id="subtitle-button" aria-pressed="false" hidden><svg class="line" aria-hidden="true"><use href="#i-subtitle"/></svg><span class="tip" data-i18n="Subtitles in the video">Subtitles in the video</span></button>
@@ -163,6 +166,11 @@
         <select id="language" aria-label="Language" data-i18n-aria-label="Language" title="Language" data-i18n-title="Language">
             <option value="en" lang="en">EN</option>
             <option value="pt-BR" lang="pt-BR">PT-BR</option>
+            <option value="zh-CN" lang="zh-CN">中文</option>
+            <option value="hi" lang="hi">हिन्दी</option>
+            <option value="es" lang="es">ES</option>
+            <option value="fr" lang="fr">FR</option>
+            <option value="ar" lang="ar">العربية</option>
         </select>
     </div>
     <div class="status">
@@ -183,7 +191,7 @@
 
 <dialog id="editor" aria-label="Your script" data-i18n-aria-label="Your script">
     <form method="dialog">
-        <textarea id="editor-text" placeholder="Paste or type your script here. Leave an empty line between paragraphs." data-i18n-placeholder="Paste or type your script here. Leave an empty line between paragraphs."></textarea>
+        <textarea id="editor-text" dir="auto" placeholder="Paste or type your script here. Leave an empty line between paragraphs." data-i18n-placeholder="Paste or type your script here. Leave an empty line between paragraphs."></textarea>
         <div class="group">
             <button value="cancel" data-i18n="Cancel">Cancel</button>
             <button value="use" class="primary" data-i18n="Use this script">Use this script</button>

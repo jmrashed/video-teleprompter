@@ -146,6 +146,12 @@ In Chrome or Edge on a computer, **Floating script** opens your script in a smal
 top of other tabs and apps. Share a tab or a window in Zoom or Meet and read from it. If you share your
 **entire screen**, the floating window is in the picture too.
 
+## Record your screen
+
+Press **Share screen**, pick a tab, window or screen, then press **Record**. The video holds the screen
+and your microphone, without the sound of the shared tab, subtitles or logo. In Chrome and Edge the
+floating script opens so you can read while you present.
+
 ## Project layout
 
 | Path | What it holds |
@@ -158,7 +164,7 @@ top of other tabs and apps. Share a tab or a window in Zoom or Meet and read fro
 | `assets/js/recorder.js` | Camera preview and video recording |
 | `assets/js/overlay.js` | Subtitles and logo in recorded videos |
 | `assets/js/share.js` | Share button and share panel |
-| `assets/js/i18n.js` | English and Brazilian Portuguese text |
+| `assets/js/i18n.js` | English, Portuguese (Brazil), Chinese, Hindi, Spanish, French and Arabic text |
 | `assets/js/extras.js` | Top bar buttons and the clock |
 | `assets/icons/`, `assets/media/` | App icons and the demo video |
 | `data/` | Default and Bangla sample scripts |

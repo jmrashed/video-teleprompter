@@ -68,7 +68,7 @@ class Overlay {
 
     placeLogo() {
         const image = this.logoImage;
-        image.hidden = !image.getAttribute("src") || !filming();
+        image.hidden = !image.getAttribute("src") || !filming() || sharing();
         if (image.hidden) return;
         const box = this.pictureBox(), rect = this.logoRect(box.width, box.height);
         Object.assign(image.style, { left: box.left + rect.x + "px", top: box.top + rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
@@ -98,7 +98,7 @@ class Overlay {
 
     // the two buttons only make sense with a picture
     showTools() {
-        this.logoButton.hidden = this.subtitleButton.hidden = !filming();
+        this.logoButton.hidden = this.subtitleButton.hidden = !filming() || sharing();
         const hasLogo = !!this.logoImage.getAttribute("src");
         setButton(this.logoButton, hasLogo ? "no-logo" : "logo", hasLogo ? "Remove logo" : "Add logo");
         this.subtitleButton.setAttribute("aria-pressed", this.subtitles);
@@ -148,7 +148,7 @@ class Overlay {
 
     // What to record: the camera as it is, or a canvas with the extras drawn over it.
     composeStream(source) {
-        if (!filming() || (!this.subtitles && this.logoImage.hidden)) return source;
+        if (!filming() || sharing() || (!this.subtitles && this.logoImage.hidden)) return source;
         const canvas = Object.assign(document.createElement("canvas"), { width: preview.videoWidth || 1280, height: preview.videoHeight || 720 });
         const context = canvas.getContext("2d");
         const draw = () => this.drawFrame(context, canvas);

@@ -83,6 +83,7 @@ body {
     display: none;
 }
 .filming #preview { display: block; }
+.sharing #preview { transform: none; } /* a mirrored screen could not be read */
 .filming #speech { text-shadow: 0 2px 8px #000, 0 0 2px #000; }
 #recording {
     position: fixed;
@@ -153,21 +154,21 @@ body {
 .github #share-button .tip { position: static; padding: 0; background: none; color: inherit; font: inherit; opacity: 1; visibility: visible; }
 /* at the top of the screen, so the tooltips open downwards and stay inside the right edge */
 .github .tip { top: calc(100% + 8px); bottom: auto; right: 0; left: auto; translate: none; }
-/* The longer Portuguese label needs the icon-only treatment on the narrowest screens.
+/* Longer translated labels need the icon-only treatment on the narrowest screens.
    Keep the translated label available to assistive technology. */
 @media (max-width: 350px) {
-    html[lang="pt-BR"] #welcome {
+    html:not([lang="en"]) #welcome {
         top: 110px; translate: -50% 0; width: calc(100% - 48px);
         max-height: calc(100vh - 420px); overflow-y: auto;
     }
-    html[lang="pt-BR"] .github #share-button { width: 40px; padding: 0; }
-    html[lang="pt-BR"] .github #share-button .tip {
+    html:not([lang="en"]) .github #share-button { width: 40px; padding: 0; }
+    html:not([lang="en"]) .github #share-button .tip {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
     }
 }
 @media (max-width: 400px) and (pointer: fine) {
-    html[lang="pt-BR"] .github:has(#install-button:not([hidden])) #share-button { width: 40px; padding: 0; }
-    html[lang="pt-BR"] .github:has(#install-button:not([hidden])) #share-button .tip {
+    html:not([lang="en"]) .github:has(#install-button:not([hidden])) #share-button { width: 40px; padding: 0; }
+    html:not([lang="en"]) .github:has(#install-button:not([hidden])) #share-button .tip {
         position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
     }
 }
@@ -317,7 +318,8 @@ button:focus-visible .tip, a:focus-visible .tip { opacity: 1; visibility: visibl
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.transport { gap: 4px; }
+.transport { gap: 4px; direction: ltr; } /* back and forward keep their sides in Arabic */
+#clock { direction: ltr; }
 .dock #play-button {
     display: inline-flex;
     justify-content: center;

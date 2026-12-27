@@ -301,6 +301,43 @@ addEventListener("load", () => setTimeout(async () => {
         delete document.hidden;
         floating.remove();
 
+        // screen recording, with a drawn canvas standing in for the shared screen
+        const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+        const board = Object.assign(document.createElement("canvas"), { width: 640, height: 360 });
+        let tick = 0, sharedScreen;
+        const painting = setInterval(() => board.getContext("2d").fillRect(tick++ % 600, 0, 40, 40), 100);
+        stub(navigator.mediaDevices, "getDisplayMedia", async () => sharedScreen = board.captureStream(10));
+        const stand = document.body.appendChild(document.createElement("iframe"));
+        popout.requestWindow = async () => stand.contentWindow;
+        const couldFloat = !popout.button.hidden;
+        popout.button.hidden = false;
+        useText(long);
+        await screenOn();
+        ok("Share screen gives one screen picture and one microphone track",
+            sharing() && stream.getVideoTracks().length === 1 && stream.getAudioTracks().length === 1);
+        ok("the shared screen is not mirrored", getComputedStyle(preview).transform === "none");
+        ok("no subtitle, logo or device buttons while sharing",
+            overlay.subtitleButton.hidden && overlay.logoButton.hidden && devicesButton.hidden);
+        restart(); record(); await sleep(100);
+        ok("Record opens the floating script for a screen take", !!popout.window);
+        await sleep(4400);
+        sharedScreen.getVideoTracks()[0].dispatchEvent(new Event("ended")); await sleep(1500);
+        ok("ending the share keeps the take", !sharing() && !recorder && $("take").open && /\.(mp4|webm)$/.test(saveLink.download));
+        deleteTake();
+        popout.close(); stand.remove(); popout.button.hidden = !couldFloat;
+
+        await cameraOn();
+        stub(navigator.mediaDevices, "getDisplayMedia", async () => { throw new DOMException("no", "NotAllowedError"); });
+        await screenOn();
+        ok("cancelling the picker leaves the camera on", filming() && !sharing());
+        turnOff();
+        stub(navigator.mediaDevices, "getDisplayMedia", async () => sharedScreen = board.captureStream(10));
+        stub(navigator.mediaDevices, "getUserMedia", async () => { throw new DOMException("no", "NotAllowedError"); });
+        await screenOn();
+        ok("a refused microphone stops the screen capture", !sharing() && !stream && sharedScreen.getVideoTracks()[0].readyState === "ended");
+        stub(navigator.mediaDevices, "getUserMedia", gum);
+        clearInterval(painting);
+
         const links = [...document.querySelectorAll("[data-network]")];
         $("share-button").click();
         ok("share opens the share panel", $("share").open);
@@ -659,9 +696,20 @@ addEventListener("load", () => setTimeout(async () => {
         shareDialog.close();
         ok("language choice saved", localStorage.getItem("teleprompter-language") === "pt-BR");
         setLanguage("unsupported");
-        ok("unknown language falls back to English", document.documentElement.lang === "en");
+        ok("unknown language falls back to English", document.documentElement.lang === "en" && document.documentElement.dir === "ltr");
         setLanguage(localStorage.getItem("teleprompter-language"));
         ok("saved language restores", languageSelect.value === "pt-BR" && document.documentElement.lang === "pt-BR");
+        const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
+        ok("every string has all five extra translations", Object.keys(more).length === Object.keys(ptBR).length
+            && Object.keys(ptBR).every(key => more[key]?.length === moreLanguages.length
+                && more[key].every(text => text && holes(text) === holes(key))));
+        ok("language menu lists every language",
+            [...languageSelect.options].map(o => o.value).join() === ["en", "pt-BR", ...moreLanguages].join());
+        chooseLanguage("ar");
+        ok("Arabic reads right to left, the script follows its own text",
+            document.documentElement.dir === "rtl" && speech.dir === "auto"
+            && getComputedStyle(speech).direction === "ltr"
+            && $("welcome").querySelector("h1").textContent === more["Add your speech"][4]);
         chooseLanguage("en");
         ok("English choice is saved again", localStorage.getItem("teleprompter-language") === "en");
         setFrame("off");

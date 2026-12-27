@@ -85,8 +85,8 @@ async function refreshDevices() {
     ]) {
         const devices = physicalDevices(listed, kind);
         row.hidden = !track || devices.length < 2;
-        select.replaceChildren(new Option("Default", ""), ...devices.map((d, i) =>
-            new Option(d.label || `${kind === "videoinput" ? "Camera" : "Microphone"} ${i + 1}`, d.deviceId)));
+        select.replaceChildren(new Option(t("Default"), ""), ...devices.map((d, i) =>
+            new Option(d.label || `${t(kind === "videoinput" ? "Camera" : "Microphone")} ${i + 1}`, d.deviceId)));
         const settings = track?.getSettings?.() || {};
         // A default alias can identify its physical input by group instead.
         select.value = devices.find(d => d.deviceId === settings.deviceId)?.deviceId
@@ -227,7 +227,7 @@ async function cameraOn(prefs = devicePrefs) {
         turnOff();
         toast(error.name === "NotAllowedError"
             ? "Allow the camera and microphone in your browser, then try again"
-            : `Could not start the camera: ${error.message}`);
+            : "Could not start the camera: {reason}", null, { reason: error.message });
     } finally { setOpening(false); }
 }
 
@@ -243,7 +243,7 @@ async function micOn(prefs = devicePrefs) {
         turnOff();
         toast(error.name === "NotAllowedError" ? "Allow the microphone in your browser, then try again"
             : error.name === "NotFoundError" ? "No microphone found"
-            : `Could not start the microphone: ${error.message}`);
+            : "Could not start the microphone: {reason}", null, { reason: error.message });
     } finally { setOpening(false); }
 }
 
@@ -354,7 +354,7 @@ function beginRecording() {
         stopCompose();
         syncDeviceControls();
         setButton(recordButton, "record", "Record");
-        return toast(`Could not record: ${error.message}`);
+        return toast("Could not record: {reason}", null, { reason: error.message });
     }
     formatSelect.disabled = true;
     syncDeviceControls();
@@ -395,7 +395,7 @@ function save(recording) {
     URL.revokeObjectURL(saveLink.href);
     saveLink.href = URL.createObjectURL(recording);
     saveLink.download = `teleprompter-${recordingTimestamp(new Date())}.${extensionFor(recording.type)}`;
-    saveLink.textContent = `Save ${kind}`;
+    setText(saveLink, kind === "audio" ? "Save audio" : "Save video");
     saveLink.hidden = false; // stays in the toolbar until the take is deleted
     unsaved = true;
     takeVideo.src = saveLink.href;
@@ -463,3 +463,5 @@ devicesButton.addEventListener("click", () => {
 cameraDevice.addEventListener("change", () => changeDevice("video", cameraDevice));
 micDevice.addEventListener("change", () => changeDevice("audio", micDevice));
 cameraButton.hidden = micButton.hidden = !(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+// the device names in the list are built here, so they are rebuilt when the language changes
+addEventListener("languagechange", () => { if (stream) refreshDevices(); });

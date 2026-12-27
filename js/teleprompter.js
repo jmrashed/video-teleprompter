@@ -7,7 +7,7 @@ let playing = false;
 let held = false;      // paused only because the mouse is over Pause
 let ready = false;     // a script is loaded
 let frame, lastTime, idleTimer, countTimer, toastTimer, wakeLock;
-let undo = null;
+let undo = null, toastKey, toastValues;
 let place = 0;         // how far through the speech, 0 to 1
 let wordCount = 0;
 
@@ -24,7 +24,7 @@ const SAMPLE = [
 // swaps the icon and the name of a toolbar button
 function setButton(button, icon, label) {
     button.querySelector("use").setAttribute("href", "#i-" + icon);
-    button.querySelector(".tip").textContent = label;
+    setText(button.querySelector(".tip"), label);
 }
 
 const startPos = () => innerHeight * 0.35;
@@ -48,9 +48,9 @@ function render() {
         setButton(playButton, over ? "restart" : "play", over ? "Again" : "Play");
     }
     const left = Math.max(0, Math.ceil((position - endPos()) / speed.value));
-    $("time-left").textContent = ready ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} left` : "";
+    $("time-left").textContent = ready ? t("{time} left", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }) : "";
     const wpm = wordsPerMinute();
-    $("wpm").textContent = wpm === null ? "" : `${wpm} WPM`;
+    $("wpm").textContent = wpm === null ? "" : t("{wpm} WPM", { wpm });
     $("speed-value").value = speed.value;
     $("font-value").value = fontSize;
     widthInput.value = columnWidth;
@@ -60,8 +60,9 @@ function render() {
     // an estimate: the time the scroll takes at this speed, against the chosen video length
     const over = Math.round((startPos() - endPos()) / speed.value) - target.value;
     $("fit").textContent = !ready || target.value === "0" ? ""
-        : over > 0 ? `${over} s over ${target.value} s`
-        : over < 0 ? `${-over} s under ${target.value} s` : `fits ${target.value} s`;
+        : over > 0 ? t("{over} s over {target} s", { over, target: target.value })
+        : over < 0 ? t("{over} s under {target} s", { over: -over, target: target.value })
+        : t("fits {target} s", { target: target.value });
 
     // grey out what cannot be used right now
     const off = {
@@ -214,7 +215,7 @@ function setFrame(shape) {
         guide.dataset.label = shape;
     }
     button.classList.toggle("on", !guide.hidden);
-    button.querySelector(".tip").textContent = `Framing guide: ${shape}`;
+    button.querySelector(".tip").textContent = t("Framing guide: {shape}", { shape: t(shape) });
 }
 
 function nextFrame() {
@@ -250,14 +251,30 @@ function loadPrefs() {
     render();
 }
 
-function toast(message, undoAction = null) {
+function renderToast() {
+    if (toastKey) {
+        const values = { ...toastValues };
+        if (values.reason) values.reason = t(values.reason);
+        $("toast-text").textContent = t(toastKey, values);
+    }
+}
+
+function toast(key, undoAction = null, values = {}) {
     undo = undoAction;
-    $("toast-text").textContent = message;
+    toastKey = key;
+    toastValues = values;
+    renderToast();
     $("undo-button").hidden = !undo;
     $("toast").hidden = false;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => $("toast").hidden = true, 8000);
 }
+
+addEventListener("languagechange", () => {
+    setFrame(frameShape);
+    render();
+    renderToast();
+});
 
 function fullscreen() {
     if (document.fullscreenElement) document.exitFullscreen();
@@ -313,7 +330,7 @@ addEventListener("wheel", e => {
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
 addEventListener("keydown", e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen()) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || dialogOpen() || e.target.matches("select")) return;
     // a button reached with Tab keeps its normal Space / Enter behaviour
     if (e.code === "Space" && e.target.matches("button:focus-visible")) return;
 
@@ -397,7 +414,7 @@ $("editor").addEventListener("close", function () {
     try {
         useText($("editor-text").value);
     } catch (error) {
-        toast(`Could not use that script: ${error.message}`);
+        toast("Could not use that script: {reason}", null, { reason: error.message });
     }
 });
 
@@ -409,7 +426,7 @@ async function openFile(file) {
         if (/\.json$/i.test(file.name)) use(content);
         else useText(/\.(md|markdown)$/i.test(file.name) ? stripMarkdown(content) : content);
     } catch (error) {
-        toast(`Could not open ${file.name}: ${error.message}`);
+        toast("Could not open {name}: {reason}", null, { name: file.name, reason: error.message });
     }
 }
 

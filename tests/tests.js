@@ -696,9 +696,20 @@ addEventListener("load", () => setTimeout(async () => {
         shareDialog.close();
         ok("language choice saved", localStorage.getItem("teleprompter-language") === "pt-BR");
         setLanguage("unsupported");
-        ok("unknown language falls back to English", document.documentElement.lang === "en");
+        ok("unknown language falls back to English", document.documentElement.lang === "en" && document.documentElement.dir === "ltr");
         setLanguage(localStorage.getItem("teleprompter-language"));
         ok("saved language restores", languageSelect.value === "pt-BR" && document.documentElement.lang === "pt-BR");
+        const holes = s => (s.match(/\{\w+\}/g) || []).sort().join();
+        ok("every string has all five extra translations", Object.keys(more).length === Object.keys(ptBR).length
+            && Object.keys(ptBR).every(key => more[key]?.length === moreLanguages.length
+                && more[key].every(text => text && holes(text) === holes(key))));
+        ok("language menu lists every language",
+            [...languageSelect.options].map(o => o.value).join() === ["en", "pt-BR", ...moreLanguages].join());
+        chooseLanguage("ar");
+        ok("Arabic reads right to left, the script follows its own text",
+            document.documentElement.dir === "rtl" && speech.dir === "auto"
+            && getComputedStyle(speech).direction === "ltr"
+            && $("welcome").querySelector("h1").textContent === more["Add your speech"][4]);
         chooseLanguage("en");
         ok("English choice is saved again", localStorage.getItem("teleprompter-language") === "en");
         setFrame("off");

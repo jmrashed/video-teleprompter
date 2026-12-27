@@ -29,6 +29,7 @@ class Popout {
         doc.body.className = "popout";
         this.view = create("div", "popout-view", doc.body);
         this.speech = create("div", "popout-speech", this.view);
+        this.speech.dir = "auto";
         this.count = create("div", "popout-count", this.view);
         create("div", "popout-cue", doc.body);
         const bar = create("div", "popout-bar", doc.body);

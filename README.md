@@ -164,7 +164,7 @@ floating script opens so you can read while you present.
 | `assets/js/recorder.js` | Camera preview and video recording |
 | `assets/js/overlay.js` | Subtitles and logo in recorded videos |
 | `assets/js/share.js` | Share button and share panel |
-| `assets/js/i18n.js` | English and Brazilian Portuguese text |
+| `assets/js/i18n.js` | English, Portuguese (Brazil), Chinese, Hindi, Spanish, French and Arabic text |
 | `assets/js/extras.js` | Top bar buttons and the clock |
 | `assets/icons/`, `assets/media/` | App icons and the demo video |
 | `data/` | Default and Bangla sample scripts |

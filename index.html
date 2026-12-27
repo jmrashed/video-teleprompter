@@ -20,6 +20,7 @@
 <link href="assets/css/teleprompter.css" rel="stylesheet">
 <script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/teleprompter.js" defer></script>
+<script src="assets/js/popout.js" defer></script>
 <script src="assets/js/recorder.js" defer></script>
 <script src="assets/js/overlay.js" defer></script>
 <script src="assets/js/share.js" defer></script>
@@ -51,6 +52,7 @@
     <symbol id="i-paste" viewBox="0 0 24 24"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></symbol>
     <symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
     <symbol id="i-mirror" viewBox="0 0 24 24"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></symbol>
+    <symbol id="i-popout" viewBox="0 0 24 24"><path d="M21 11V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6M13 13h8v6h-8z"/></symbol>
     <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
     <symbol id="i-help" viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
@@ -151,6 +153,7 @@
         <button type="button" data-action="open"><svg class="line" aria-hidden="true"><use href="#i-open"/></svg><span class="tip" data-i18n="Open file">Open file</span></button>
         <input type="file" id="file-input" accept=".txt,.md,.markdown,.json,text/plain,text/markdown,application/json" hidden>
         <button type="button" data-action="mirror" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#i-mirror"/></svg><span class="tip" data-key="M" data-i18n="Mirror text">Mirror text</span></button>
+        <button type="button" id="popout-button" aria-pressed="false" hidden><svg class="line" aria-hidden="true"><use href="#i-popout"/></svg><span class="tip" data-i18n="Floating script">Floating script</span></button>
         <button type="button" data-action="fullscreen"><svg class="line" aria-hidden="true"><use href="#i-fullscreen"/></svg><span class="tip" data-key="F" data-i18n="Full screen">Full screen</span></button>
         <button type="button" data-action="help" class="keys-only"><svg class="line" aria-hidden="true"><use href="#i-help"/></svg><span class="tip" data-i18n="Keyboard shortcuts">Keyboard shortcuts</span></button>
     </div>

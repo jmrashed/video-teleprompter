@@ -251,6 +251,51 @@ addEventListener("load", () => setTimeout(async () => {
         ok("Cancel discards it", $("editor-text").value === speech.textContent);
         $("editor").close("cancel"); await sleep(100);
 
+        // the floating script, with an iframe standing in for the floating window
+        const floating = document.body.appendChild(document.createElement("iframe"));
+        floating.style.cssText = "position:fixed;left:0;top:0;width:480px;height:320px;visibility:hidden";
+        popout.requestWindow = async () => floating.contentWindow;
+        const inPopout = selector => floating.contentDocument.querySelector(selector);
+        const press = code => floating.contentDocument.body.dispatchEvent(new floating.contentWindow.KeyboardEvent("keydown", { code, bubbles: true }));
+        const hideTab = () => {
+            Object.defineProperty(document, "hidden", { value: true, configurable: true });
+            document.dispatchEvent(new Event("visibilitychange"));
+        };
+        ok("no floating button where the browser cannot float a window",
+            $("popout-button").hidden === !("documentPictureInPicture" in window));
+        useText(long);
+        await popout.open();
+        ok("the floating window shows the script", inPopout(".popout-speech").textContent === speech.textContent);
+        moveBy(-(startPos() - endPos()) / 2);
+        const size = parseFloat(inPopout(".popout-speech").style.fontSize);
+        const half = floating.contentWindow.innerHeight * .35 - (inPopout(".popout-speech").offsetHeight - size * 1.6) / 2;
+        const offset = parseFloat(inPopout(".popout-speech").style.transform.slice("translateY(".length));
+        ok("the floating window follows the scroll", size > 0 && Math.abs(offset - half) < 2);
+        useText("New words");
+        ok("a new script replaces the floating text", inPopout(".popout-speech").textContent === "New words");
+
+        useText(long);
+        start();
+        ok("the countdown shows in the floating window", inPopout(".popout-count").textContent === "3");
+        pause(); run();
+        const from = position;
+        hideTab(); await sleep(500);
+        ok("a hidden tab keeps scrolling while the floating window is open", playing && position < from);
+        press("Space");
+        ok("Space in the floating window pauses", !playing);
+        inPopout('[data-pop="toggle"]').click();
+        ok("the floating play button starts it again", playing || !!countTimer);
+        pause(); run();
+        floating.contentWindow.dispatchEvent(new floating.contentWindow.Event("pagehide"));
+        ok("closing the floating window pauses", !playing && !popout.window);
+        delete document.hidden;
+        run(); await sleep(300);
+        ok("the script scrolls again in the tab afterwards", playing);
+        hideTab();
+        ok("a hidden tab still pauses without the floating window", !playing);
+        delete document.hidden;
+        floating.remove();
+
         const links = [...document.querySelectorAll("[data-network]")];
         $("share-button").click();
         ok("share opens the share panel", $("share").open);

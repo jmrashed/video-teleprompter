@@ -111,6 +111,8 @@ const ptBR = {
     "Could not record: {reason}": "Não foi possível gravar: {reason}",
     "Stop": "Parar",
     "Nothing was recorded": "Nada foi gravado",
+    "Floating script": "Roteiro flutuante",
+    "Could not open the floating window": "Não foi possível abrir a janela flutuante",
     "The recording could not be read from browser storage": "Não foi possível ler a gravação do armazenamento do navegador",
     "Part of this take could not be read from browser storage, so it is incomplete.": "Parte desta gravação não pôde ser lida do armazenamento do navegador, então ela está incompleta.",
     "Save audio": "Salvar áudio",

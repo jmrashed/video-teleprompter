@@ -1,0 +1,1 @@
+- A book icon in the top bar opens the help guide

@@ -7,7 +7,7 @@ const BASE = new URL(self.registration.scope);
 const FILES = ["./", "index.html", "assets/css/teleprompter.css",
     "assets/css/fonts/atkinson-hyperlegible-400.woff2", "assets/css/fonts/atkinson-hyperlegible-700.woff2",
     "assets/css/fonts/noto-sans-bengali.woff2",
-    "assets/js/i18n.js", "assets/js/teleprompter.js", "assets/js/popout.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js",
+    "assets/js/i18n.js", "assets/js/teleprompter.js", "assets/js/popout.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js", "assets/js/effects.js",
     "data/script.json", "manifest.webmanifest", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png",
     "assets/media/demo-poster.jpg"];
 const ASSETS = new Set(FILES.map(file => new URL(file, BASE).href));

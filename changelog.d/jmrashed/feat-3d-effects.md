@@ -1,0 +1,1 @@
+- 3D depth and glass effects: a welcome card that tilts with the mouse, particle backgrounds, a flipping countdown, and a deeper toolbar and dialogs. Reduced motion is respected.

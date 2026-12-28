@@ -31,14 +31,18 @@ class Overlay {
     speechLines() {
         const node = speech.firstChild, text = node?.data || "", width = speech.offsetWidth, cache = this.lineCache;
         if (text === cache.text && fontSize === cache.fontSize && width === cache.width) return cache.lines;
-        const lines = [], range = document.createRange(), speechTop = speech.getBoundingClientRect().top;
+        const lines = [], range = document.createRange(), box = speech.getBoundingClientRect();
+        const sideways = isTicker(), rtl = sideways && isRtl();
         for (const word of text.matchAll(/\S+/g)) {
             range.setStart(node, word.index);
             range.setEnd(node, word.index + word[0].length);
-            const top = range.getBoundingClientRect().top - speechTop;
+            const rect = range.getBoundingClientRect();
+            // how far along the scroll the word sits: down the text, or along the single line
+            const at = !sideways ? rect.top - box.top : rtl ? box.right - rect.right : rect.left - box.left;
             const last = lines[lines.length - 1];
-            if (last && Math.abs(top - last.top) < fontSize / 2) last.text += " " + word[0];
-            else lines.push({ top, text: word[0] });
+            const fits = last && (sideways ? at - last.at < columnWidth * fontSize : Math.abs(at - last.at) < fontSize / 2);
+            if (fits) last.text += " " + word[0];
+            else lines.push({ at, text: word[0] });
         }
         this.lineCache = { text, fontSize, width, lines };
         return lines;
@@ -48,7 +52,7 @@ class Overlay {
     currentLine() {
         const lines = this.speechLines();
         const travelled = startPos() - position + fontSize * .8;
-        return lines.findLast(line => line.top - lines[0].top <= travelled)?.text || "";
+        return lines.findLast(line => line.at - lines[0].at <= travelled)?.text || "";
     }
 
     // where the picture sits on screen (it is fitted inside the window)

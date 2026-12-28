@@ -520,6 +520,33 @@ dd { margin: 0; }
     .share-targets a:hover span { transform: none; }
 }
 
+/* Ticker: one line across the top, close to the camera. The corner links make way for it. */
+.ticker #brand, .ticker #clock, .ticker .github, .ticker .width-control, .ticker .cue.right { display: none; }
+.ticker #stage {
+    --band: calc(var(--reading-size, 48px) * 1.6 + 8px);
+    background: linear-gradient(rgb(0 0 0 / .75) var(--band), transparent var(--band));
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--dim) 20%, #000 37%, #000 75%, transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--dim) 20%, #000 37%, #000 75%, transparent);
+}
+.ticker #speech { top: 4px; right: auto; width: max-content; max-width: none !important; margin: 0; padding: 0; white-space: nowrap; }
+.ticker #speech:dir(rtl) { left: auto; right: 0; }
+.ticker:has(#speech:dir(rtl)) #stage {
+    -webkit-mask-image: linear-gradient(270deg, transparent, var(--dim) 20%, #000 37%, #000 75%, transparent);
+    mask-image: linear-gradient(270deg, transparent, var(--dim) 20%, #000 37%, #000 75%, transparent);
+}
+.ticker .cue.left {
+    top: calc(var(--reading-size, 48px) * 1.6 + 8px);
+    left: 40%;
+    translate: -50% 0;
+    border-block: 0;
+    border-inline: 12px solid transparent;
+    border-bottom: 16px solid var(--cue);
+}
+.ticker.mirror .cue.left, .ticker:has(#speech:dir(rtl)) .cue.left { left: 60%; }
+.ticker.mirror:has(#speech:dir(rtl)) .cue.left { left: 40%; }
+.ticker #recording { top: calc(var(--reading-size, 48px) * 1.6 + 28px); }
+.ticker #countdown { top: 35%; }
+
 /* The floating window (popout.js): the script, a reading marker and a few buttons */
 body.popout { height: 100vh; }
 .popout-view { position: fixed; inset: 0; overflow: hidden; }

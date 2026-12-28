@@ -402,8 +402,8 @@ addEventListener("load", () => setTimeout(async () => {
         await cameraOn();
         ok("subtitle and logo buttons appear with the camera", !overlay.subtitleButton.hidden && !overlay.logoButton.hidden);
         ok("subtitle is the line at the arrows", overlay.currentLine() && long.startsWith(overlay.currentLine().slice(0, 20)));
-        const firstTop = overlay.speechLines()[0].top;
-        moveBy(-(overlay.speechLines()[3].top - firstTop));
+        const firstTop = overlay.speechLines()[0].at;
+        moveBy(-(overlay.speechLines()[3].at - firstTop));
         ok("subtitle follows the scroll", overlay.currentLine() === overlay.speechLines()[3].text);
         overlay.subtitleButton.click(); ok("subtitles switch on", overlay.subtitles && overlay.subtitleButton.getAttribute("aria-pressed") === "true");
         overlay.logoImage.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="#f00"/></svg>');
@@ -744,6 +744,27 @@ addEventListener("load", () => setTimeout(async () => {
         chooseLanguage("en");
         ok("English choice is saved again", localStorage.getItem("teleprompter-language") === "en");
         setFrame("off");
+
+        // Ticker: one line across the top that moves sideways
+        const paragraph = Array(30).fill("A line of the speech that keeps going without a break.").join(" ");
+        useText(paragraph);
+        const pageTravel = startPos() - endPos(), pageWpm = wordsPerMinute();
+        moveBy(-pageTravel / 2);
+        const before = place;
+        toggleTicker();
+        ok("ticker puts the script on one line and keeps your place", speech.getBoundingClientRect().height < fontSize * 2
+            && Math.abs(place - before) < .01 && speech.style.transform.startsWith("translateX("));
+        ok("ticker reads at about the same pace", Math.abs(wordsPerMinute() - pageWpm) < pageWpm * .5);
+        ok("ticker hides the corner links", getComputedStyle(document.querySelector(".github")).display === "none");
+        const pieces = overlay.speechLines();
+        ok("ticker subtitles are short pieces", pieces.length > 1
+            && pieces.every(piece => piece.text.length < 120) && overlay.currentLine().length > 0);
+        ok("ticker choice saved", JSON.parse(localStorage.getItem("teleprompter-prefs")).ticker === true);
+        useText("مرحبا بكم في هذا النص التجريبي الطويل");
+        ok("right-to-left script starts from the right", speech.getBoundingClientRect().right > innerWidth * .5
+            && Math.abs(speech.getBoundingClientRect().right - (innerWidth - startPos())) < 2);
+        toggleTicker();
+        ok("ticker off restores the page", !isTicker() && speech.style.transform.startsWith("translateY("));
 
     } catch (error) {
         ok("no crash: " + error.message, false);

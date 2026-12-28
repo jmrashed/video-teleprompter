@@ -4,120 +4,236 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<title>Help: Jm Teleprompter</title>
-<meta name="description" content="How to use Jm Teleprompter: add a script, control the scrolling, record video or voice, and fix common problems.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>How to use a free online teleprompter | Jm Teleprompter</title>
+<meta name="description" content="Free online teleprompter guide: read your script, record your camera, voice or screen, and fix common problems. No sign-up, nothing to install.">
+<meta property="og:title" content="How to use a free online teleprompter | Jm Teleprompter">
+<meta property="og:description" content="Free online teleprompter guide: read your script, record your camera, voice or screen, and fix common problems. No sign-up, nothing to install.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jmrashed.github.io/video-teleprompter/docs/">
+<meta property="og:image" content="https://jmrashed.github.io/video-teleprompter/docs/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jm Teleprompter: read your script and look at the camera. Free, in your browser, no sign-up.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
 <style>
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url("../assets/css/fonts/atkinson-hyperlegible-400.woff2") format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url("../assets/css/fonts/atkinson-hyperlegible-700.woff2") format("woff2"); }
 /* the app's own colours */
-:root { --black: #000; --text: #f5f3ee; --muted: #a2a2ad; --dock: #17171c; --key: #27272f; --cue: #ffc247; color-scheme: dark; }
+:root { --black: #000; --text: #f5f3ee; --muted: #a2a2ad; --dock: #17171c; --key: #27272f; --cue: #ffc247; --link: #ffc247; color-scheme: dark; }
+@media screen and (prefers-color-scheme: light) {
+  :root { --black: #fff; --text: #1b1b1f; --muted: #55555f; --dock: #f3f2ee; --key: #dddbd3; --link: #7a5200; color-scheme: light; }
+}
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--black); color: var(--text); font: 18px/1.65 "Atkinson Hyperlegible", Verdana, sans-serif; }
-a { color: var(--cue); text-underline-offset: 3px; }
-:focus-visible { outline: 3px solid var(--cue); outline-offset: 3px; }
+a { color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 12px; top: 12px; z-index: 2; background: var(--dock); padding: 8px 12px; }
 header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; max-width: 1060px; margin: auto; padding: 20px 24px; }
 header .brand { display: flex; gap: 10px; align-items: center; font-weight: 700; color: var(--text); text-decoration: none; }
-.open { background: var(--cue); color: var(--black); font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 10px; }
-.layout { display: grid; grid-template-columns: 250px minmax(0, 68ch); gap: 56px; max-width: 1060px; margin: auto; padding: 0 24px 40vh; }
+.open { display: inline-block; background: var(--cue); color: #000; font-weight: 700; text-decoration: none; padding: 10px 18px; border-radius: 10px; }
+.layout { display: grid; grid-template-columns: 250px minmax(0, 68ch); gap: 56px; max-width: 1060px; margin: auto; padding: 0 24px; }
 nav { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; padding: 24px 0; }
 nav summary { display: none; }
-nav details { background: none; padding: 0; margin: 0; }
+nav details { border: 0; margin: 0; }
 nav ul { list-style: none; margin: 0; padding: 0; }
+nav li { margin: 0; }
 nav a { display: block; position: relative; padding: 7px 0 7px 22px; color: var(--muted); text-decoration: none; line-height: 1.35; }
 nav a:hover { color: var(--text); }
 /* the reading arrow from the teleprompter marks where you are */
 nav a[aria-current] { color: var(--text); font-weight: 700; }
-nav a[aria-current]::before { content: ""; position: absolute; left: 0; top: .75em; border-left: 11px solid var(--cue); border-block: 6px solid transparent; }
+nav a[aria-current]::before { content: ""; position: absolute; left: 0; top: 50%; translate: 0 -50%; border-left: 11px solid var(--link); border-block: 6px solid transparent; }
 h1 { font-size: 2.6rem; line-height: 1.15; margin: 24px 0 8px; }
 h2 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 12px; }
 h3 { font-size: 1.1rem; margin: 24px 0 4px; }
 p { margin: 0 0 14px; }
-.lead { color: var(--muted); font-size: 1.15rem; }
-section { padding-top: 56px; scroll-margin-top: 8px; }
 li { margin-bottom: 8px; }
+.lead { color: var(--muted); font-size: 1.15rem; }
+.note { color: var(--muted); font-size: .9em; }
+section { padding-top: 48px; scroll-margin-top: 8px; }
+.group { margin: 48px 0 12px; color: var(--muted); font-weight: 700; }
+section.fold { padding: 0 16px; margin-bottom: 8px; border: 1px solid var(--key); border-radius: 10px; }
+.fold h2 { font-size: 1.2rem; margin: 0; padding: 12px 0; }
+.fold h2 button { all: unset; display: block; width: 100%; cursor: pointer; }
+.fold h2 button::before { content: "+"; display: inline-block; width: 1.2em; color: var(--link); }
+.fold h2 button[aria-expanded="true"]::before { content: "\2212"; }
+.fold h2 button:focus-visible { outline: 3px solid var(--link); }
 .steps { list-style: none; counter-reset: step; padding: 0; }
-.steps li { counter-increment: step; position: relative; padding: 0 0 8px 52px; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cue); color: var(--black); font-weight: 700; }
+.steps li { counter-increment: step; position: relative; padding: 16px 0 6px 52px; border-top: 1px solid var(--key); }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 16px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--cue); color: #000; font-weight: 700; }
 .steps h3 { margin: 3px 0 4px; }
-.key { display: inline-flex; align-items: center; gap: 6px; background: var(--key); border-radius: 8px; padding: 1px 9px; font-size: .92em; white-space: nowrap; }
+/* a button's name in the text: bold with its picture, not shaped like something to press */
+.key { font-weight: 700; white-space: nowrap; }
+.key .ic { vertical-align: -.2em; margin-right: 5px; }
 .ic { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .ic.solid { fill: currentColor; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--key); }
 th { color: var(--muted); font-weight: 400; }
-td .key { margin: 2px 0; }
-kbd { font: inherit; font-size: .9em; background: var(--key); border: 1px solid #44444f; border-bottom-width: 3px; border-radius: 6px; padding: 0 8px; white-space: nowrap; }
-details { background: var(--dock); border-radius: 10px; padding: 0 16px; margin-bottom: 10px; }
+kbd { font: inherit; font-size: .9em; border: 1px solid var(--key); border-radius: 6px; padding: 0 8px; white-space: nowrap; }
+details { border-top: 1px solid var(--key); margin-bottom: 8px; }
 summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
 code, pre { font-size: .9em; }
-pre { overflow: auto; background: var(--black); border-radius: 8px; padding: 12px; }
-img.shot { width: 100%; height: auto; border: 1px solid var(--key); border-radius: 12px; margin-top: 16px; }
+pre { overflow: auto; background: var(--dock); border-radius: 8px; padding: 12px; }
+.legend { columns: 2; }
+.buttons { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
+.buttons.main { grid-template-columns: repeat(3, 1fr); }
+.buttons li { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 10px 4px; text-align: center; font-size: .85em; line-height: 1.3; }
+.buttons .ic { width: 28px; height: 28px; }
+img.shot { display: block; width: 100%; height: auto; margin: 16px auto; border: 1px solid var(--key); border-radius: 12px; }
+.tools button { font: inherit; color: var(--link); background: none; border: 0; padding: 10px 0; cursor: pointer; text-decoration: underline; }
+.to-top { position: fixed; right: 12px; bottom: 12px; background: var(--dock); border: 1px solid var(--key); border-radius: 10px; padding: 10px 14px; }
+.to-top[hidden] { display: none; }
+footer { margin-top: 48px; padding: 24px 0 88px; border-top: 1px solid var(--key); }
 @media (max-width: 800px) {
-  .layout { display: block; }
-  nav { z-index: 1; background: var(--black); padding: 8px 0; max-height: 80vh; border-bottom: 1px solid var(--key); }
-  nav summary { display: list-item; padding: 6px 0; }
-  nav summary { color: var(--text); }
+  header { padding: 10px 16px; gap: 8px; }
+  header .open { font-size: .85em; padding: 8px 12px; }
+  header .long { display: none; }
+  .layout { display: block; padding: 0 16px; }
+  nav { z-index: 1; background: var(--black); padding: 0; max-height: 80vh; border-bottom: 1px solid var(--key); }
+  nav summary { display: list-item; }
+  nav a { min-height: 44px; padding-block: 12px; }
   section { scroll-margin-top: 64px; }
   h1 { font-size: 2rem; }
+  img.shot { max-width: 320px; }
 }
+/* keyboard shortcuts are no use on a touch screen */
+@media (hover: none) and (pointer: coarse) { #keys, nav li:has(a[href="#keys"]) { display: none; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media print { nav, .open, .skip { display: none; } body { background: #fff; color: #000; } .layout { display: block; } }
+@media print { nav, .open, .skip, .tools, .to-top { display: none; } .layout { display: block; } }
 </style>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#content">Skip to content</a>
 <header>
-<a class="brand" href="../"><img src="../assets/icons/icon.svg" alt="" width="34" height="34">Jm Teleprompter</a>
-<a class="open" href="../">Open the teleprompter</a>
+<a class="brand" href="../index.html"><img src="../assets/icons/icon.svg" alt="" width="34" height="34">Jm Teleprompter</a>
+<a class="open" href="../index.html">Open<span class="long"> the teleprompter</span></a>
 </header>
 <div class="layout">
 <nav aria-label="Contents">
 <details open><summary>Contents</summary>
 <ul>
 <li><a href="#start">First video</a></li>
+<li><a href="#buttons">What each button does</a></li>
 <li><a href="#script">Add your script</a></li>
 <li><a href="#reading">Read and control the text</a></li>
 <li><a href="#record">Record</a></li>
+<li><a href="#after">After you save</a></li>
 <li><a href="#extras">Subtitles, logo and framing</a></li>
 <li><a href="#glass">Mirror and full screen</a></li>
+<li><a href="#help">If something goes wrong</a></li>
+<li><a href="#device">Will it work on my device?</a></li>
 <li><a href="#install">Phone, install and offline</a></li>
 <li><a href="#keys">Keyboard shortcuts</a></li>
-<li><a href="#help">If something goes wrong</a></li>
 <li><a href="#privacy">Privacy</a></li>
 </ul></details>
 </nav>
 <main id="content">
-<h1>How to use the teleprompter</h1>
-<p class="lead">Read your script while looking at the camera. No account and nothing to set up.</p>
-<img class="shot" src="screenshot.png" width="1600" height="800" alt="The teleprompter showing a script between two amber arrows, with the toolbar at the bottom">
+<h1>How to use a free online teleprompter</h1>
+<p class="lead">Your words scroll on screen while you look at the camera. Free, with no sign-up and nothing to install.</p>
 
 <section id="start">
 <h2>Make your first video</h2>
 <ol class="steps">
 <li><h3>Add your script</h3><p>Press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></svg>Paste script</b>, paste your words and press <b>Use this script</b>.</p></li>
 <li><h3>Turn on the camera</h3><p>Press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></svg>Camera</b> and choose <b>Allow</b> when the browser asks.</p></li>
-<li><h3>Record</h3><p>Press <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>Record</b>. Look at the camera during the 3, 2, 1 countdown, then read. Press <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</b> when you finish, watch the take and press <b>Save</b>.</p></li>
+<li><h3>Record</h3><p>Press <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>Record</b>. Look at the camera during the 3, 2, 1 countdown, then read. Press <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</b> when you finish, watch the take and press <b>Save</b>. <a href="#after">Where did my video go?</a></p></li>
 </ol>
 <p>Only want to practise? Skip the camera and press <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</b>.</p>
+<p><a class="open" href="../index.html">Open the teleprompter</a></p>
+<p class="note">Tested in Microsoft Edge on a computer. <a href="#device">Using a phone or another browser?</a></p>
+<picture>
+<source media="(max-width: 800px)" srcset="help-phone.png" width="390" height="780">
+<img class="shot" src="help-desktop.png" width="1280" height="720" alt="The teleprompter with a sample script. Red numbers mark five buttons in the bottom bar, listed below.">
+</picture>
+<ol class="legend">
+<li>Paste script</li>
+<li>Play</li>
+<li>Faster</li>
+<li>Camera</li>
+<li>Microphone</li>
+</ol>
 </section>
 
-<section id="script">
+<section id="buttons">
+<h2>What each button does</h2>
+<p>On a phone most buttons show only a picture, so use this as your key. Some buttons appear only after you turn on the camera or microphone, or only on a computer.</p>
+<ul class="buttons main">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></svg><span>Paste script</span></li>
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Faster</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></svg><span>Camera</span></li>
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg><span>Record</span></li>
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span></li>
+</ul>
+<details><summary>Show all buttons</summary>
+<h3>Your script</h3>
+<ul class="buttons">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></svg><span>Paste script</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Open file</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></svg><span>Mirror text</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v7H3zM7 7.5h10M19 17H5m4-3.5L5 17l4 3.5"/></svg><span>One line across the top</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6M13 13h8v6h-8z"/></svg><span>Floating script</span></li>
+</ul>
+<h3>Reading</h3>
+<ul class="buttons">
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Play</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5"/></svg><span>Start again</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg><span>Go back</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5"/></svg><span>Go forward</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg><span>Slower</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Faster</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5-12 5 12M4.7 14h6.6M16 12h6"/></svg><span>Smaller text</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 18 5-12 5 12M4.7 14h6.6M16 12h6M19 9v6"/></svg><span>Bigger text</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg><span>Line width</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 13V9M9 2h6"/></svg><span>Target length</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full screen</span></li>
+</ul>
+<h3>Recording</h3>
+<ul class="buttons">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></svg><span>Camera</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Microphone</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4"/></svg><span>Share screen</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg><span>Choose camera or microphone</span></li>
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg><span>Record</span></li>
+<li><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7 12h4M14 12h3M7 16h7"/></svg><span>Subtitles in the video</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg><span>Add logo</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg><span>Framing guide</span></li>
+</ul>
+<h3>Top of the screen and help</h3>
+<ul class="buttons">
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg><span>Share</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 17h.01"/></svg><span>Open on phone</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z"/></svg><span>How it works</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5zM12 6v14"/></svg><span>Help guide</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Send feedback</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg><span>Install app</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/></svg><span>Star on GitHub</span></li>
+<li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18h.01"/></svg><span>Keyboard shortcuts</span></li>
+</ul>
+</details>
+</section>
+
+<p class="tools"><button type="button" id="open-all" hidden>Open all sections</button></p>
+
+<p class="group">Make your video</p>
+<section id="script" class="fold">
 <h2>Add your script</h2>
 <p>Leave an empty line between paragraphs. You have four ways to add text:</p>
 <ul>
-<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></svg>Paste script</b> to paste or type it.</li>
-<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open file</b> for a <code>.txt</code>, <code>.md</code> or <code>.json</code> file.</li>
+<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/></svg>Paste script</b> to paste or type it. For a Word or Google Docs script, copy the text there and paste it here.</li>
+<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open file</b> for a plain text file (<code>.txt</code> or <code>.md</code>). Word files do not open, so copy and paste those.</li>
 <li>Drop a file anywhere on the page.</li>
 <li><b>Try a sample</b> on the welcome screen.</li>
 </ul>
 <p>The page remembers your last script on this device. If you replace it by mistake, press <b>Undo</b> in the message that appears.</p>
 <p>Making a short video? Choose 15, 30 or 60 seconds under <b>Target length</b> to check your script against it.</p>
-<details><summary>Set speed and text size inside a file</summary>
-<p>A <code>.json</code> file can carry its own settings:</p>
+<details><summary>Advanced: save speed and text size in a file</summary>
+<p>Skip this unless you are comfortable editing code. A <code>.json</code> file can also be opened, and can carry its own settings:</p>
 <pre>{
   "speed": 20,
   "fontSize": 48,
@@ -125,9 +241,9 @@ img.shot { width: 100%; height: auto; border: 1px solid var(--key); border-radiu
 }</pre></details>
 </section>
 
-<section id="reading">
+<section id="reading" class="fold">
 <h2>Read and control the text</h2>
-<p>Read the bright line between the two amber arrows. It sits near the top of the screen, so your eyes stay close to the camera.</p>
+<p>Read the bright line between the two amber arrows. It sits about a third of the way down the screen, so your eyes stay close to the camera.</p>
 <table><thead><tr><th scope="col">To do this</th><th scope="col">Use</th></tr></thead><tbody>
 <tr><td>Play or pause</td><td><b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Play</b> or click the text</td></tr>
 <tr><td>Start again</td><td><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5"/></svg>Start again</b></td></tr>
@@ -137,45 +253,88 @@ img.shot { width: 100%; height: auto; border: 1px solid var(--key); border-radiu
 <tr><td>Change line width</td><td>The width slider. Narrow lines mean less eye movement.</td></tr>
 </tbody></table>
 <p>The bottom bar also shows the time left and your reading speed in words per minute. Do one practice run to find a speed that feels natural.</p>
+<h3>Floating script</h3>
+<p>In Chrome or Edge on a computer, <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h6M13 13h8v6h-8z"/></svg>Floating script</b> opens your script in a small window that stays on top of other tabs and apps, so you can read during a Zoom or Meet call. If you share your entire screen, others see this window too.</p>
+<h3>One line across the top</h3>
+<p><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v7H3zM7 7.5h10M19 17H5m4-3.5L5 17l4 3.5"/></svg>One line across the top</b> (or <kbd>T</kbd>) shows the script as a single line under the top edge, close to your camera. It moves right to left, like a news ticker. Press it again for the full page.</p>
+<h3>Change the language</h3>
+<p>Pick a language from the list in the bottom bar: English, Portuguese (Brazil), Chinese, Hindi, Spanish, French or Arabic.</p>
 </section>
 
-<section id="record">
+<section id="record" class="fold">
 <h2>Record</h2>
 <h3>Video</h3>
 <p>Press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM15 11l7-4v10l-7-4"/></svg>Camera</b>, then <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>Record</b>. The video holds your camera and voice. The script is not in it, unless you turn on subtitles.</p>
+<h3>Your screen</h3>
+<p>Press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 20h8M12 16v4"/></svg>Share screen</b>, pick a tab, window or screen, then press <b>Record</b>. The video holds the screen and your microphone, without the sound of the shared tab, subtitles or logo. In Chrome and Edge the floating script opens so you can read while you present.</p>
+<h3>Camera in a circle</h3>
+<p>Press <b>Camera</b> while sharing to add your face in a circle at the bottom left. Switch it on or off before you press <b>Record</b>.</p>
 <h3>Voice only</h3>
 <p>Press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Microphone</b> instead of Camera, then <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>Record</b>.</p>
 <h3>Choose devices and format</h3>
 <p>Once the camera or microphone is on, <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>Choose camera or microphone</b> switches devices. A list next to Record offers the file formats your browser can save.</p>
 <h3>Keep or retake</h3>
-<p>After <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</b> you can watch the take. <b>Save</b> puts it in your downloads. <b>Delete and record again</b> throws it away. <b>Decide later</b> keeps a Save button in the toolbar. Save before you close the page, and keep takes short on older phones.</p>
+<p>After <b class="key"><svg class="ic solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</b> you can watch the take. <b>Save</b> puts it in your downloads. <b>Delete and record again</b> throws it away. <b>Decide later</b> keeps a Save button in the bottom bar. Save before you close the page, and keep takes short on older phones.</p>
 </section>
 
-<section id="extras">
+<section id="after" class="fold">
+<h2>After you save</h2>
+<h3>Find your video</h3>
+<ul>
+<li><b>Computer:</b> open your <b>Downloads</b> folder.</li>
+<li><b>Android:</b> open the <b>Files</b> app and look in <b>Downloads</b>.</li>
+<li><b>iPhone or iPad:</b> open the <b>Files</b> app and look in <b>Downloads</b>. To add it to Photos, tap the share icon and choose <b>Save Video</b>.</li>
+</ul>
+<h3>Post or send it</h3>
+<p>Open YouTube, WhatsApp or any other app, choose to upload or attach a video, and pick the saved file.</p>
+<h3>Which format?</h3>
+<p>Choose <b>MP4</b> if the list next to Record offers it. It plays almost everywhere. <b>WebM</b> works on YouTube, but some phones and chat apps cannot play it.</p>
+</section>
+
+<section id="extras" class="fold">
 <h2>Subtitles, logo and framing</h2>
 <p>Turn the camera on to see the first two. Both are drawn into the saved video.</p>
 <ul>
 <li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM7 12h4M14 12h3M7 16h7"/></svg>Subtitles in the video</b> shows the line you are reading.</li>
 <li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01"/></svg>Add logo</b> places your image. Drag it, or move it with the arrow keys.</li>
-<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>Framing guide</b> shows a 9:16, 1:1 or 16:9 outline. It only guides you; the recording is not cropped.</li>
+<li><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>Framing guide</b> shows an outline for a tall video (9:16, for Reels and Shorts), a square one (1:1) or a wide one (16:9, for YouTube). It only guides you; the recording is not cropped.</li>
 </ul>
 </section>
 
-<section id="glass">
+<section id="glass" class="fold">
 <h2>Mirror and full screen</h2>
-<p><b>One line across the top</b> (or <kbd>T</kbd>) shows the script as a single line under the top edge, close to your camera. It moves right to left, like a news ticker. Press it again for the full page.</p>
-<p><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></svg>Mirror text</b> flips the script for teleprompter glass. <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</b> hides the browser bars.</p>
-<p>Without glass, put the window just below or beside your camera. If you stream with screen capture, capture your camera or another window, not the teleprompter.</p>
+<p><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7 3 17h5zM16 7l5 10h-5z"/></svg>Mirror text</b> flips the words backwards. Use it only with a teleprompter rig, where angled glass in front of the camera reflects the screen. <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>Full screen</b> hides the browser bars.</p>
+<p>Without a rig, put the window just below or beside your camera. If you stream with screen capture, capture your camera or another window, not the teleprompter.</p>
 </section>
 
-<section id="install">
+<p class="group">Fix a problem</p>
+<section id="help" class="fold">
+<h2>If something goes wrong</h2>
+<details><summary>The camera or microphone does not start</summary><p>Click or tap the small icon just left of the web address, allow camera and microphone, then reload. Close other apps that are using them, such as a video call.</p></details>
+<details><summary>The recording has no sound</summary><p>Watch the level meter while you speak. If it stays still, pick another microphone with <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>Choose camera or microphone</b> and check your system’s microphone privacy setting.</p></details>
+<details><summary>I cannot find the saved video</summary><p>Look in your downloads folder. If the download was blocked, press <b>Save video</b> in the bottom bar.</p></details>
+<details><summary>There is no Record button</summary><p>Turn on the camera or microphone first. Record appears after that.</p></details>
+<details><summary>Something else</summary><p><a href="https://github.com/jmrashed/video-teleprompter/issues/new">Report it on GitHub</a> and say which browser and device you use.</p></details>
+</section>
+
+<section id="device" class="fold">
+<h2>Will it work on my device?</h2>
+<p>It runs in your web browser. So far it has been tested in Microsoft Edge on a computer. Phones and other browsers, including iPhone and Firefox, are not fully tested yet, so make a 10-second practice recording first.</p>
+<table><thead><tr><th scope="col">Feature</th><th scope="col">Where you can use it</th></tr></thead><tbody>
+<tr><td>Share screen</td><td>Computers only. The button is hidden if your browser cannot do it.</td></tr>
+<tr><td>Floating script</td><td>Chrome or Edge on a computer</td></tr>
+</tbody></table>
+</section>
+
+<p class="group">More</p>
+<section id="install" class="fold">
 <h2>Phone, install and offline</h2>
 <p><b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 17h.01"/></svg>Open on phone</b> shows a QR code to scan. Your script does not travel with it, so paste it again on the phone.</p>
 <p>To install, press <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14"/></svg>Install app</b> if you see it, or use your browser’s install menu. On iPhone or iPad, open Safari’s <b>Share</b> menu and choose <b>Add to Home Screen</b>.</p>
-<p>After one full visit, the hosted app also opens without internet. The demo video still needs a connection.</p>
+<p>After one full visit, the online version also opens without internet. The demo video still needs a connection.</p>
 </section>
 
-<section id="keys">
+<section id="keys" class="fold">
 <h2>Keyboard shortcuts</h2>
 <table><thead><tr><th scope="col">Key</th><th scope="col">What it does</th></tr></thead><tbody>
 <tr><td><kbd>Space</kbd></td><td>Play or pause</td></tr>
@@ -190,21 +349,18 @@ img.shot { width: 100%; height: auto; border: 1px solid var(--key); border-radiu
 </tbody></table>
 </section>
 
-<section id="help">
-<h2>If something goes wrong</h2>
-<details><summary>The camera or microphone does not start</summary><p>Open the site settings from the icon beside the address, allow camera and microphone, then reload. Close other apps that are using them, such as a video call.</p></details>
-<details><summary>The recording has no sound</summary><p>Watch the level meter while you speak. If it stays still, pick another microphone with <b class="key"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>Choose camera or microphone</b> and check your system’s microphone privacy setting.</p></details>
-<details><summary>I cannot find the saved video</summary><p>Look in your downloads folder. If the download was blocked, press <b>Save video</b> in the toolbar.</p></details>
-<details><summary>There is no Record button</summary><p>Turn on the camera or microphone first. Record appears after that.</p></details>
-<details><summary>Something else</summary><p><a href="https://github.com/jmrashed/video-teleprompter/issues/new">Report it on GitHub</a> and say which browser and device you use.</p></details>
-</section>
-
-<section id="privacy">
+<section id="privacy" class="fold">
 <h2>Privacy</h2>
 <p>Your script and recordings stay on your device. The app uploads nothing and needs no account. The camera and microphone turn on only when you press their buttons and allow them.</p>
 </section>
 
+<footer>
+<p><a class="open" href="../index.html">Open the teleprompter</a></p>
+<p><a href="#top">Back to top</a></p>
+</footer>
+
 </main>
+<a class="to-top" href="#top" hidden>Back to top</a>
 </div>
 <script>
 const toc = document.querySelector("nav details"), links = [...document.querySelectorAll("nav a")];
@@ -217,7 +373,44 @@ function mark() {
   const here = sections.filter(s => s.getBoundingClientRect().top < innerHeight * .35).pop() || sections[0];
   links.forEach(a => a.hash === "#" + here.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
 }
-addEventListener("scroll", mark, { passive: true }); mark();
+const toTop = document.querySelector(".to-top"), openAll = document.querySelector("#open-all");
+addEventListener("scroll", () => { mark(); toTop.hidden = scrollY < innerHeight; }, { passive: true }); mark();
+// Folding is added here, so without JavaScript everything stays readable.
+// The button sits inside the h2 so screen readers keep the headings; until-found keeps browser search working.
+const folds = [...document.querySelectorAll("section.fold")];
+function show(section, open) {
+  section.querySelector("h2 button").setAttribute("aria-expanded", open);
+  const body = section.querySelector(".body");
+  open ? body.removeAttribute("hidden") : body.setAttribute("hidden", "until-found");
+}
+folds.forEach(section => {
+  const heading = section.querySelector("h2"), body = document.createElement("div"), button = document.createElement("button");
+  body.className = "body";
+  body.id = section.id + "-body";
+  while (heading.nextSibling) body.append(heading.nextSibling);
+  button.type = "button";
+  button.setAttribute("aria-controls", body.id);
+  button.append(...heading.childNodes);
+  heading.append(button);
+  section.append(body);
+  button.addEventListener("click", () => show(section, button.getAttribute("aria-expanded") !== "true"));
+  body.addEventListener("beforematch", () => show(section, true));
+  show(section, section.id === "help");
+});
+openAll.hidden = false;
+openAll.addEventListener("click", () => folds.forEach(section => show(section, true)));
+// a link to a folded section opens it
+function unfold(hash) {
+  const section = folds.find(s => "#" + s.id === hash);
+  if (section) show(section, true);
+}
+addEventListener("click", e => unfold(e.target.closest('a[href^="#"]')?.hash));
+addEventListener("hashchange", () => unfold(location.hash));
+unfold(location.hash);
+addEventListener("beforeprint", () => {
+  folds.forEach(section => show(section, true));
+  document.querySelectorAll("main details").forEach(d => d.open = true);
+});
 </script>
 </body>
 </html>

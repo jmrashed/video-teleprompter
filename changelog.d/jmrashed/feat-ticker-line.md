@@ -1,0 +1,1 @@
+- Add a ticker layout: the script as one line across the top, close to the camera (T).

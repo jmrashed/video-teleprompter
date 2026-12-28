@@ -27,17 +27,25 @@ function setButton(button, icon, label) {
     setText(button.querySelector(".tip"), label);
 }
 
+// Ticker: the script is one line across the top and moves sideways, towards where it is read from.
+// position is then measured from the left edge (from the right edge for right-to-left scripts).
+const isTicker = () => document.body.classList.contains("ticker");
+const isRtl = () => getComputedStyle(speech).direction === "rtl";
+// One line is far longer than the wrapped text is tall: a 22em line stands for 1.6em of scrolling,
+// so the same speed setting reads at about the same pace in both layouts.
+const pace = () => speed.value * (isTicker() ? 10 : 1);
+
 // startPos: the first line sits on the reading arrows. endPos: the last line has reached them.
 // done: how far the text has travelled between the two, 0 at the start and 1 at the end.
-const startPos = () => innerHeight * 0.35;
-const endPos = () => startPos() - Math.max(0, speech.offsetHeight - fontSize * 1.6);
+const startPos = () => isTicker() ? innerWidth * 0.4 : innerHeight * 0.35;
+const endPos = () => startPos() - Math.max(0, isTicker() ? speech.offsetWidth - fontSize * 4 : speech.offsetHeight - fontSize * 1.6);
 const done = () => (startPos() - position) / (startPos() - endPos() || 1);
 
-// speed is in pixels per second, so distance / speed is the reading time in seconds
+// pace() is in pixels per second, so distance / pace() is the reading time in seconds
 function wordsPerMinute(distance = startPos() - endPos()) {
     if (!ready) return null;
     if (distance <= 0 || !wordCount) return null;
-    return Math.round(wordCount * speed.value * 60 / distance);
+    return Math.round(wordCount * pace() * 60 / distance);
 }
 
 // the buttons render() greys out, looked up once because it runs on every animation frame
@@ -53,14 +61,14 @@ function render() {
     // measured once, before any style below is changed
     const start = startPos(), end = endPos(), distance = start - end;
     place = Math.min(1, Math.max(0, done()));
-    speech.style.transform = `translateY(${position}px)`;
+    speech.style.transform = !isTicker() ? `translateY(${position}px)` : `translateX(${isRtl() ? -position : position}px)`;
     $("progress").style.transform = `scaleX(${place})`;
     // here, so Restart and Back also change "Again" back to "Play"
     if (!playing && !held && !countTimer) {
         const over = ready && position <= end && position < start;
         setButton(playButton, over ? "restart" : "play", over ? "Again" : "Play");
     }
-    const left = Math.max(0, Math.ceil((position - end) / speed.value));
+    const left = Math.max(0, Math.ceil((position - end) / pace()));
     write($("time-left"), ready ? t("{time} left", { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` }) : "");
     const wpm = wordsPerMinute(distance);
     write($("wpm"), wpm === null ? "" : t("{wpm} WPM", { wpm }));
@@ -71,7 +79,7 @@ function render() {
 
     $("welcome").hidden = ready;
     // an estimate: the time the scroll takes at this speed, against the chosen video length
-    const over = Math.round(distance / speed.value) - target.value;
+    const over = Math.round(distance / pace()) - target.value;
     write($("fit"), !ready || target.value === "0" ? ""
         : over > 0 ? t("{over} s over {target} s", { over, target: target.value })
         : over < 0 ? t("{over} s under {target} s", { over: -over, target: target.value })
@@ -85,6 +93,7 @@ function render() {
     };
     for (const name in off) actionButtons[name].disabled = off[name];
     playButton.disabled = !ready;
+    $("ticker-button").setAttribute("aria-pressed", isTicker());
     actionButtons.mirror.setAttribute("aria-pressed", document.body.classList.contains("mirror"));
     if (typeof popout !== "undefined") popout.update(); // popout.js loads after the first render
 }
@@ -96,7 +105,7 @@ function animate() {
     // one clock for both windows: each window's frame timestamps start from its own zero
     const now = performance.now();
     // time-based, so the speed is the same on 60 Hz and 120 Hz screens
-    position -= speed.value * Math.min(now - lastTime, 100) / 1000;
+    position -= pace() * Math.min(now - lastTime, 100) / 1000;
     lastTime = now;
     const end = endPos();
     if (position <= end) {
@@ -194,7 +203,7 @@ function moveBy(pixels) {
 
 // one jump of a few lines: -1 is forward (Page Down), 1 is back (Page Up)
 function moveText(direction) {
-    moveBy(direction * fontSize * 3.2);
+    moveBy(direction * fontSize * (isTicker() ? 12 : 3.2));
 }
 
 function changeSpeed(direction) {
@@ -233,6 +242,19 @@ function changeFont(direction) {
     savePrefs();
 }
 
+// keeps your place in the speech, like setFont
+function setTicker(on) {
+    const at = place;
+    document.body.classList.toggle("ticker", on);
+    position = startPos() - at * (startPos() - endPos());
+    render();
+}
+
+function toggleTicker() {
+    setTicker(!isTicker());
+    savePrefs();
+}
+
 function toggleMirror() {
     document.body.classList.toggle("mirror");
     render();
@@ -266,7 +288,8 @@ function savePrefs() {
             columnWidth,
             frameShape,
             target: target.value,
-            mirror: document.body.classList.contains("mirror")
+            mirror: document.body.classList.contains("mirror"),
+            ticker: isTicker()
         }));
     } catch {} // storage blocked: settings just last until the page closes
 }
@@ -282,6 +305,7 @@ function loadPrefs() {
         if (typeof prefs.mirror === "boolean") {
             document.body.classList.toggle("mirror", prefs.mirror);
         }
+        if (typeof prefs.ticker === "boolean") setTicker(prefs.ticker);
     } catch {}
     render();
 }
@@ -336,21 +360,22 @@ addEventListener("pointerdown", wake);
 addEventListener("click", e => { if (e.detail) e.target.closest(".dock button")?.blur(); }, true);
 
 // drag the text with a finger or the mouse; a plain click plays or pauses
-let dragY = null, dragged = false;
+let dragAt = null, dragged = false;
+const pointerAt = e => !isTicker() ? e.clientY : (isRtl() !== document.body.classList.contains("mirror") ? -e.clientX : e.clientX);
 $("stage").addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
-    dragY = e.clientY;
+    dragAt = pointerAt(e);
     dragged = false;
     $("stage").setPointerCapture(e.pointerId);
 });
 $("stage").addEventListener("pointermove", e => {
-    if (dragY === null || !ready || (!dragged && Math.abs(e.clientY - dragY) < 8)) return;
+    if (dragAt === null || !ready || (!dragged && Math.abs(pointerAt(e) - dragAt) < 8)) return;
     dragged = true;
-    moveBy(e.clientY - dragY);
-    dragY = e.clientY;
+    moveBy(pointerAt(e) - dragAt);
+    dragAt = pointerAt(e);
 });
-$("stage").addEventListener("pointerup", () => dragY = null);
-$("stage").addEventListener("pointercancel", () => dragY = null);
+$("stage").addEventListener("pointerup", () => dragAt = null);
+$("stage").addEventListener("pointercancel", () => dragAt = null);
 $("stage").addEventListener("click", () => {
     if (!ready) openEditor();
     else if (!dragged) toggle();
@@ -378,7 +403,8 @@ const keyActions = {
     KeyR: restart,
     KeyF: fullscreen,
     KeyM: toggleMirror,
-    KeyG: nextFrame
+    KeyG: nextFrame,
+    KeyT: toggleTicker
 };
 
 // also used by the floating window
@@ -392,7 +418,7 @@ function handleKey(e) {
 
     if (keyActions[e.code]) {
         e.preventDefault();
-        if (e.repeat && ["Space", "KeyR", "KeyF", "KeyM", "KeyG"].includes(e.code)) return;
+        if (e.repeat && ["Space", "KeyR", "KeyF", "KeyM", "KeyG", "KeyT"].includes(e.code)) return;
         keyActions[e.code]();
     }
 }
@@ -526,6 +552,7 @@ const buttonActions = {
     frame: nextFrame,
     open: () => $("file-input").click(),
     mirror: toggleMirror,
+    ticker: toggleTicker,
     fullscreen,
     help: () => { pause(); $("help").showModal(); }
 };

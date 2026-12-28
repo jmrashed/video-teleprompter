@@ -63,6 +63,7 @@
     <symbol id="i-frame" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 13V9M9 2h6"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2M18 17h.01"/></symbol>
+    <symbol id="i-ticker" viewBox="0 0 24 24"><path d="M3 4h18v7H3zM7 7.5h10M19 17H5m4-3.5L5 17l4 3.5"/></symbol>
     <symbol id="i-docs" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-9-1.5v14c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5v-14c-4-.5-7 0-9 1.5zM12 6v14"/></symbol>
     <symbol id="i-demo" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l5.5-3.5z"/></symbol>
     <symbol id="i-feedback" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
@@ -159,6 +160,7 @@
         <button type="button" data-action="open"><svg class="line" aria-hidden="true"><use href="#i-open"/></svg><span class="tip" data-i18n="Open file">Open file</span></button>
         <input type="file" id="file-input" accept=".txt,.md,.markdown,.json,text/plain,text/markdown,application/json" hidden>
         <button type="button" data-action="mirror" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#i-mirror"/></svg><span class="tip" data-key="M" data-i18n="Mirror text">Mirror text</span></button>
+        <button type="button" id="ticker-button" data-action="ticker" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#i-ticker"/></svg><span class="tip" data-key="T" data-i18n="One line across the top">One line across the top</span></button>
         <button type="button" id="popout-button" aria-pressed="false" hidden><svg class="line" aria-hidden="true"><use href="#i-popout"/></svg><span class="tip" data-i18n="Floating script">Floating script</span></button>
         <button type="button" data-action="fullscreen"><svg class="line" aria-hidden="true"><use href="#i-fullscreen"/></svg><span class="tip" data-key="F" data-i18n="Full screen">Full screen</span></button>
         <button type="button" data-action="help" class="keys-only"><svg class="line" aria-hidden="true"><use href="#i-help"/></svg><span class="tip" data-i18n="Keyboard shortcuts">Keyboard shortcuts</span></button>
@@ -264,6 +266,7 @@
             <dt>R</dt><dd data-i18n="Start again">Start again</dd>
             <dt>G</dt><dd data-i18n="Framing guide for 9:16, 1:1 or 16:9. The recording is not cropped.">Framing guide for 9:16, 1:1 or 16:9. The recording is not cropped.</dd>
             <dt>M</dt><dd data-i18n="Mirror the text, for teleprompter glass">Mirror the text, for teleprompter glass</dd>
+            <dt>T</dt><dd data-i18n="One line across the top">One line across the top</dd>
             <dt>F</dt><dd data-i18n="Full screen">Full screen</dd>
         </dl>
         <p data-i18n="You can also drag the text, use the mouse wheel, or drop a script file on the page.">You can also drag the text, use the mouse wheel, or drop a script file on the page.</p>

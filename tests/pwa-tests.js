@@ -59,7 +59,7 @@
         await open("/app/index.html?offline=1");
         await until(() => !!get("speech"), "offline app loads");
         ok("offline reload shows the real teleprompter", doc().title === "Jm Teleprompter" && !!get("play-button"));
-        const files = ["assets/css/teleprompter.css", "assets/js/teleprompter.js", "assets/js/popout.js", "assets/js/i18n.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js",
+        const files = ["assets/css/teleprompter.css", "assets/js/teleprompter.js", "assets/js/popout.js", "assets/js/i18n.js", "assets/js/recorder.js", "assets/js/overlay.js", "assets/js/share.js", "assets/js/extras.js", "assets/js/effects.js",
             "assets/css/fonts/atkinson-hyperlegible-400.woff2", "assets/css/fonts/atkinson-hyperlegible-700.woff2",
             "manifest.webmanifest", "assets/icons/icon.svg", "assets/icons/icon-192.png", "assets/icons/icon-512.png", "assets/media/demo-poster.jpg", "data/script.json"];
         const assets = await Promise.all(files.map(async file => {
